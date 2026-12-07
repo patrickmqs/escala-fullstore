@@ -40,3 +40,16 @@ A cada mensagem, o prompt vai sozinho para `prompts/claude-code/<data>.md`. Não
 | `dados/` | As lojas, os colaboradores, a cobertura mínima e as férias |
 | `saida/` | A escala que o seu sistema gerar ou salvar |
 | `prompts/` | O histórico dos prompts, preenchido sozinho |
+
+## Como rodar o backend
+
+Requisitos: Node 18 ou superior (testado no Node 26).
+
+| Para | Comando (a partir da raiz) |
+| --- | --- |
+| Verificar uma escala (sem `npm install`) | `verificar.cmd saida\escala.json` imprime só o JSON dos pontos de atenção. Com `--completo` inclui `backend/data/cadastros.json` (cadastrados, regimes e ausências) |
+| Rodar os testes (sem `npm install`) | `cd backend` e `npm test` |
+| Subir a API na porta 3001 | `cd backend`, `npm install`, `npm start` (só a API usa `express`) |
+| Regenerar `saida/escala.json` oficial | `cd backend` e `npm run gerar` (usa só `dados/`, sem cadastrados e sem ausências) |
+
+O núcleo (`backend/src/core`) e o CLI usam apenas módulos nativos do Node. A API usa sempre o modo completo. Endpoints em `docs/spec/02-contrato-api.md` e `docs/spec/03-escopo-30min-e-ausencias.md`; exemplos de resposta em `docs/spec/mocks/`.
