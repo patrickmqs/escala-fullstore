@@ -46,3 +46,21 @@ pode dsparar, so um detalhe commt cada atalzação os os romps que estou te dand
 ````text
 ent é março mesmo, o otavo nao e atestado ele trabalha me perodo numa escala menor mesmo, e sobre os prompts precso que vc escreva dentro da pasta escala-fullstore/prompts todos os prompts desde o prmero que eu te passey
 ````
+
+## Prompt 7
+
+````text
+como estão os agentes? já terminaram?
+````
+
+## Prompt 8
+
+````text
+ja tem algo no frontend?
+````
+
+## Prompt 9
+
+````text
+faça o commt de tudo e veje se esta tudo la
+````
