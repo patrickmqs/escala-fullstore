@@ -1,0 +1,15 @@
+{
+  "name": "escala-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend da escala 5x2 (L004): motor de regras, sugestao e API",
+  "scripts": {
+    "start": "node src/api/server.js",
+    "test": "node --test test/",
+    "gerar": "node src/cli/gerarEscala.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
