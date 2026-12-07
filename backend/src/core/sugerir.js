@@ -87,13 +87,14 @@ function custoDe(ctx, est, penal, orig) {
   const pontos = verificar(paraEscala(ctx, est), ctx.loja, ctx.colaboradores);
   let custo = 0;
   for (const p of pontos) custo += p.tipo === 'cobertura_minima' ? p.faltam : 1;
+  const base = custo;
   if (penal && orig) {
     for (const c of ctx.colaboradores) {
       const a = est.get(c.id); const b = orig.get(c.id);
       for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) custo += penal;
     }
   }
-  return { custo, pontos };
+  return { custo, base, pontos };
 }
 
 /** Busca local. Muda so celulas livres (tipo LIVRE). Devolve { est, custo, pontos }. */
@@ -161,7 +162,7 @@ function buscar(ctx, est0, { semente = 1, maxIter = 12000, penal = 0, orig = nul
   };
 
   let ultimo = 0;
-  for (let it = 0; it < maxIter && melhor.custo > ctx.lb + 1e-9 && it - ultimo < 2500; it++) {
+  for (let it = 0; it < maxIter && melhor.base > ctx.lb + 1e-9 && it - ultimo < 2500; it++) {
     const flips = propor(atual.pontos);
     if (!flips.length) continue;
     for (const [id, i] of flips) est.get(id)[i] ^= 1;
@@ -180,7 +181,7 @@ function resolver(ctx, est0, opcoes, tentativas = 4) {
   for (let s = 1; s <= tentativas; s++) {
     const r = buscar(ctx, est0, { ...opcoes, semente: s * 7919 });
     if (!melhor || r.custo < melhor.custo) melhor = r;
-    if (melhor.custo < ctx.lb + 1e-9) break;
+    if (melhor.base < ctx.lb + 1e-9) break;
   }
   return melhor;
 }
@@ -216,7 +217,7 @@ export function sugerir({ loja, colaboradores, base = null, travas = {}, colabor
     const alvo = colaboradores.find((c) => c.id === colaboradorNovo);
     if (alvo) est.set(alvo.id, iniciarLinha(ctx, alvo, rand));
     r = resolver(ctx, est, { livreExtra: (id) => id === colaboradorNovo }, 4);
-    if (r.custo > ctx.lb + 1e-9) {
+    if (r.base > ctx.lb + 1e-9) {
       const orig = r.est;
       for (const c of colaboradores) { const l = orig.get(c.id); ctx.dias.forEach((d, i) => { if (!ctx.disp.get(c.id)[i]) l[i] = 0; }); }
       r = resolver(ctx, orig, { penal: 0.01, orig }, 6);
