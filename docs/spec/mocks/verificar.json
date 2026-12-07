@@ -1,0 +1,470 @@
+[
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0030",
+    "mensagem": "Diego Furtado trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-08",
+    "colaborador": "C0030",
+    "mensagem": "Diego Furtado trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-15",
+    "colaborador": "C0030",
+    "mensagem": "Diego Furtado trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-22",
+    "colaborador": "C0030",
+    "mensagem": "Diego Furtado trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0031",
+    "mensagem": "Bianca Rocha trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-08",
+    "colaborador": "C0031",
+    "mensagem": "Bianca Rocha trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-15",
+    "colaborador": "C0031",
+    "mensagem": "Bianca Rocha trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-22",
+    "colaborador": "C0031",
+    "mensagem": "Bianca Rocha trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0033",
+    "mensagem": "Kaique Ramos trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-08",
+    "colaborador": "C0033",
+    "mensagem": "Kaique Ramos trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-15",
+    "colaborador": "C0033",
+    "mensagem": "Kaique Ramos trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-22",
+    "colaborador": "C0033",
+    "mensagem": "Kaique Ramos trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0034",
+    "mensagem": "Lucas Moreira trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-08",
+    "colaborador": "C0034",
+    "mensagem": "Lucas Moreira trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-15",
+    "colaborador": "C0034",
+    "mensagem": "Lucas Moreira trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-22",
+    "colaborador": "C0034",
+    "mensagem": "Lucas Moreira trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0035",
+    "mensagem": "Marcelo Duarte trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-15",
+    "colaborador": "C0035",
+    "mensagem": "Marcelo Duarte trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-22",
+    "colaborador": "C0035",
+    "mensagem": "Marcelo Duarte trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-22",
+    "colaborador": "C1203",
+    "mensagem": "Paula Nogueira trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0039",
+    "mensagem": "Rafael Teixeira trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-08",
+    "colaborador": "C0039",
+    "mensagem": "Rafael Teixeira trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-15",
+    "colaborador": "C0039",
+    "mensagem": "Rafael Teixeira trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-22",
+    "colaborador": "C0039",
+    "mensagem": "Rafael Teixeira trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0036",
+    "mensagem": "Renata Campos trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-08",
+    "colaborador": "C0036",
+    "mensagem": "Renata Campos trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0032",
+    "mensagem": "Sabrina Alves trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-08",
+    "colaborador": "C0032",
+    "mensagem": "Sabrina Alves trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-15",
+    "colaborador": "C0032",
+    "mensagem": "Sabrina Alves trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-22",
+    "colaborador": "C0032",
+    "mensagem": "Sabrina Alves trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0037",
+    "mensagem": "Tatiane Lopes trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-08",
+    "colaborador": "C0037",
+    "mensagem": "Tatiane Lopes trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-15",
+    "colaborador": "C0037",
+    "mensagem": "Tatiane Lopes trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-22",
+    "colaborador": "C0037",
+    "mensagem": "Tatiane Lopes trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-01",
+    "colaborador": "C0038",
+    "mensagem": "Vanessa Brito trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "folgas_semana",
+    "data": "2027-03-08",
+    "colaborador": "C0038",
+    "mensagem": "Vanessa Brito trabalha 0 dias na semana (esperado 5)."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-01",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-01."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-02",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-02."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-03",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-03."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-04",
+    "colaborador": null,
+    "faltam": 6,
+    "minimo": 6,
+    "atual": 0,
+    "mensagem": "Cobertura 0/6 em 2027-03-04."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-05",
+    "colaborador": null,
+    "faltam": 7,
+    "minimo": 7,
+    "atual": 0,
+    "mensagem": "Cobertura 0/7 em 2027-03-05."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-06",
+    "colaborador": null,
+    "faltam": 8,
+    "minimo": 8,
+    "atual": 0,
+    "mensagem": "Cobertura 0/8 em 2027-03-06."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-07",
+    "colaborador": null,
+    "faltam": 7,
+    "minimo": 7,
+    "atual": 0,
+    "mensagem": "Cobertura 0/7 em 2027-03-07."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-08",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-08."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-09",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-09."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-10",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-10."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-11",
+    "colaborador": null,
+    "faltam": 6,
+    "minimo": 6,
+    "atual": 0,
+    "mensagem": "Cobertura 0/6 em 2027-03-11."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-12",
+    "colaborador": null,
+    "faltam": 7,
+    "minimo": 7,
+    "atual": 0,
+    "mensagem": "Cobertura 0/7 em 2027-03-12."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-13",
+    "colaborador": null,
+    "faltam": 8,
+    "minimo": 8,
+    "atual": 0,
+    "mensagem": "Cobertura 0/8 em 2027-03-13."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-14",
+    "colaborador": null,
+    "faltam": 7,
+    "minimo": 7,
+    "atual": 0,
+    "mensagem": "Cobertura 0/7 em 2027-03-14."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-15",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-15."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-16",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-16."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-17",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-17."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-18",
+    "colaborador": null,
+    "faltam": 6,
+    "minimo": 6,
+    "atual": 0,
+    "mensagem": "Cobertura 0/6 em 2027-03-18."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-19",
+    "colaborador": null,
+    "faltam": 7,
+    "minimo": 7,
+    "atual": 0,
+    "mensagem": "Cobertura 0/7 em 2027-03-19."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-20",
+    "colaborador": null,
+    "faltam": 8,
+    "minimo": 8,
+    "atual": 0,
+    "mensagem": "Cobertura 0/8 em 2027-03-20."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-21",
+    "colaborador": null,
+    "faltam": 7,
+    "minimo": 7,
+    "atual": 0,
+    "mensagem": "Cobertura 0/7 em 2027-03-21."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-22",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-22."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-23",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-23."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-24",
+    "colaborador": null,
+    "faltam": 5,
+    "minimo": 5,
+    "atual": 0,
+    "mensagem": "Cobertura 0/5 em 2027-03-24."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-25",
+    "colaborador": null,
+    "faltam": 6,
+    "minimo": 6,
+    "atual": 0,
+    "mensagem": "Cobertura 0/6 em 2027-03-25."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-26",
+    "colaborador": null,
+    "faltam": 7,
+    "minimo": 7,
+    "atual": 0,
+    "mensagem": "Cobertura 0/7 em 2027-03-26."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-27",
+    "colaborador": null,
+    "faltam": 8,
+    "minimo": 8,
+    "atual": 0,
+    "mensagem": "Cobertura 0/8 em 2027-03-27."
+  },
+  {
+    "tipo": "cobertura_minima",
+    "data": "2027-03-28",
+    "colaborador": null,
+    "faltam": 7,
+    "minimo": 7,
+    "atual": 0,
+    "mensagem": "Cobertura 0/7 em 2027-03-28."
+  }
+]

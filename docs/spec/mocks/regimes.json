@@ -1,0 +1,14 @@
+[
+  {
+    "id": "5x2",
+    "rotulo": "5x2",
+    "trabalho": 5,
+    "folga": 2
+  },
+  {
+    "id": "4x3",
+    "rotulo": "4x3",
+    "trabalho": 4,
+    "folga": 3
+  }
+]

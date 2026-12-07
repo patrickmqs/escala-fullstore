@@ -1,0 +1,21 @@
+{
+  "id": "L004",
+  "nome": "Aurora Shopping Centro",
+  "cidade": "São Paulo",
+  "uf": "SP",
+  "gerente": "Diego Furtado",
+  "abreDomingo": true,
+  "periodo": {
+    "inicio": "2027-03-01",
+    "fim": "2027-03-28"
+  },
+  "coberturaMinima": {
+    "seg": 5,
+    "ter": 5,
+    "qua": 5,
+    "qui": 6,
+    "sex": 7,
+    "sab": 8,
+    "dom": 7
+  }
+}

@@ -1,0 +1,166 @@
+[
+  {
+    "id": "C0030",
+    "nome": "Diego Furtado",
+    "cargo": "gerente",
+    "admissao": "2021-03-08",
+    "desligamento": null,
+    "anotacao": "",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [],
+    "ausencias": []
+  },
+  {
+    "id": "C0031",
+    "nome": "Bianca Rocha",
+    "cargo": "vendedor",
+    "admissao": "2023-08-14",
+    "desligamento": null,
+    "anotacao": "Pediu para folgar aos sábados, porque não tem com quem deixar o filho.",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [],
+    "ausencias": []
+  },
+  {
+    "id": "C0033",
+    "nome": "Kaique Ramos",
+    "cargo": "vendedor",
+    "admissao": "2024-06-03",
+    "desligamento": null,
+    "anotacao": "",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [],
+    "ausencias": []
+  },
+  {
+    "id": "C0034",
+    "nome": "Lucas Moreira",
+    "cargo": "vendedor",
+    "admissao": "2026-09-01",
+    "desligamento": null,
+    "anotacao": "Entrou há pouco tempo. Prefiro que não fique na loja sem alguém experiente.",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [],
+    "ausencias": []
+  },
+  {
+    "id": "C0035",
+    "nome": "Marcelo Duarte",
+    "cargo": "vendedor",
+    "admissao": "2019-11-18",
+    "desligamento": null,
+    "anotacao": "",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [
+      {
+        "inicio": "2027-03-08",
+        "fim": "2027-03-14"
+      }
+    ],
+    "ausencias": []
+  },
+  {
+    "id": "C1203",
+    "nome": "Paula Nogueira",
+    "cargo": "vendedor",
+    "admissao": "2027-03-17",
+    "desligamento": null,
+    "anotacao": "Contratada nova.",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [],
+    "ausencias": []
+  },
+  {
+    "id": "C0039",
+    "nome": "Rafael Teixeira",
+    "cargo": "vendedor",
+    "admissao": "2025-02-10",
+    "desligamento": null,
+    "anotacao": "",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [],
+    "ausencias": []
+  },
+  {
+    "id": "C0036",
+    "nome": "Renata Campos",
+    "cargo": "vendedor",
+    "admissao": "2020-07-06",
+    "desligamento": null,
+    "anotacao": "",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [
+      {
+        "inicio": "2027-03-17",
+        "fim": "2027-03-23"
+      }
+    ],
+    "ausencias": []
+  },
+  {
+    "id": "C0032",
+    "nome": "Sabrina Alves",
+    "cargo": "vendedor",
+    "admissao": "2022-02-07",
+    "desligamento": null,
+    "anotacao": "",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [],
+    "ausencias": []
+  },
+  {
+    "id": "C0037",
+    "nome": "Tatiane Lopes",
+    "cargo": "vendedor",
+    "admissao": "2023-01-09",
+    "desligamento": null,
+    "anotacao": "Faz faculdade à noite às terças e quintas.",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [],
+    "ausencias": []
+  },
+  {
+    "id": "C0038",
+    "nome": "Vanessa Brito",
+    "cargo": "vendedor",
+    "admissao": "2024-10-14",
+    "desligamento": "2027-03-19",
+    "anotacao": "Pediu demissão.",
+    "regime": "5x2",
+    "jornada": "integral",
+    "folgasFixas": [],
+    "origem": "csv",
+    "ferias": [],
+    "ausencias": []
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "ausencia": {
+    "id": "AU001",
+    "colaborador": "C0032",
+    "inicio": "2027-03-10",
+    "fim": "2027-03-12",
+    "motivo": "atestado"
+  },
+  "aviso": null
+}
