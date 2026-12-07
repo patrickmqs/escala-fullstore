@@ -1,0 +1,21 @@
+.wrap { overflow-x: auto; border: 1px solid #c9ced6; border-radius: 6px; background: #fff; max-width: 100%; }
+.wrap:focus-visible { outline: 3px solid #1d4ed8; }
+.tab { border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.tab th, .tab td { border-bottom: 1px solid #e5e7eb; border-right: 1px solid #eef0f3; padding: 0; text-align: center; min-width: 62px; }
+.tab thead th { background: #f3f4f6; padding: 4px; position: sticky; top: 0; }
+.tab thead th.dom { background: #e0e7ff; }
+.tab thead th.diaAbaixo { background: #fecaca; outline: 2px solid #b91c1c; }
+.nome { position: sticky; left: 0; z-index: 2; background: #f9fafb; min-width: 150px !important; text-align: left !important; padding: 4px 8px !important; white-space: nowrap; }
+.nome small { color: #6b7280; font-weight: normal; }
+.novo .nome { background: #fef9c3; }
+.cel button { width: 100%; height: 34px; border: 0; background: transparent; cursor: pointer; font: inherit; display: flex; align-items: center; justify-content: center; gap: 2px; }
+.cel button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; }
+.trab { background: #dcfce7; }
+.folga { background: #f9fafb; color: #6b7280; }
+.indisp { background: repeating-linear-gradient(45deg, #e5e7eb, #e5e7eb 4px, #f3f4f6 4px, #f3f4f6 8px); color: #374151; font-weight: 600; }
+.indisp button { cursor: not-allowed; color: #374151; }
+.alerta button { box-shadow: inset 0 0 0 2px #dc2626; }
+.dest { border-left: 2px solid #b91c1c; border-right: 2px solid #b91c1c; }
+.ic { font-size: 10px; }
+.cob { font-weight: 700; padding: 4px !important; background: #f3f4f6; }
+.cobBaixo { background: #fee2e2; color: #991b1b; }
