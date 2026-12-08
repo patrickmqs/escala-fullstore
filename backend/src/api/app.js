@@ -48,6 +48,8 @@ export function criarApp({
   };
   const app = express();
   app.use(express.json({ limit: '2mb' }));
+  // Nada da API pode ser reaproveitado do cache do navegador: o estado muda a cada edição.
+  app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   const dados = () => carregarDados(LOJA, { completo: true, cadastros: lerCadastros(caminhoCadastros) });
   const publico = ({ ausencias, ...c }) => ({ ...c, ausencias });
 

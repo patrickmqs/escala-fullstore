@@ -249,3 +249,15 @@ test('DELETE /colaboradores/:id exclui cadastrado (e sua linha/ausencias); recus
     assert.equal(readFileSync(join(s.dir, 'oficial.json'), 'utf8'), JSON.stringify(oficial));
   } finally { s.fechar(); }
 });
+
+test('toda resposta da API vem com Cache-Control: no-store', async () => {
+  const s = await subir();
+  try {
+    for (const rota of ['/loja', '/colaboradores', '/escala', '/ausencias', '/regimes']) {
+      const r = await fetch(s.base + rota);
+      assert.equal(r.headers.get('cache-control'), 'no-store', rota);
+    }
+    const nf = await fetch(s.base + '/nao-existe');
+    assert.equal(nf.headers.get('cache-control'), 'no-store');
+  } finally { s.fechar(); }
+});
