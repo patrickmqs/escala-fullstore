@@ -38,8 +38,8 @@ interface Ausencia {
 - Persistidas em `backend/data/cadastros.json` (campo `ausencias`). **Nunca** gravar em `dados/`.
 - `disponivel(colab, data)` passa a considerar também as ausências do colaborador.
 - Datas fora do período da escala são aceitas e guardadas, mas **não afetam** a escala. A API devolve `aviso: "fora_do_periodo"`.
-- **Demonstração:** Sabrina (`C0032`) com atestado de **10 a 12/03/2027**. O pedido original falou em "10, 11 e 12 de dezembro", mas o período da escala é março de 2027. **Premissa P6:** é março. O humano confirma. O sistema aceita qualquer data.
-- **Escala oficial:** `saida/escala.json` é gerado **sem** ausências cadastradas e sem colaboradores cadastrados (premissa P3). O `verificar.cmd` lê só `dados/` por padrão; com `--completo` inclui `backend/data/cadastros.json` (cadastros, regimes e ausências). A API usa sempre o modo completo.
+- **Demonstração:** Sabrina (`C0032`) com atestado de **10 a 12/03/2027**. O pedido original falou em "10, 11 e 12 de dezembro", mas o período da escala é março de 2027. **Premissa P6 (decidida em 07/12/2026):** é março (01/03/2027 a 28/03/2027). O sistema aceita qualquer data, mas o front limita os campos de data ao período.
+- **Escala oficial:** `saida/escala.json` é gerado **sem** ausências cadastradas e sem colaboradores cadastrados pelos usuários. **Atualização P3 (07/12/2026):** o Otávio (`C9001`) entra na escala oficial por `backend/config/colaboradores-oficiais.json`. A API grava a escala editável em `backend/data/escala-trabalho.json`, nunca em `saida/`. O `verificar.cmd` lê só `dados/` por padrão; com `--completo` inclui `backend/data/cadastros.json` (cadastros, regimes e ausências). A API usa sempre o modo completo.
 
 ### Endpoints novos (somam-se a `02-contrato-api.md`)
 
@@ -83,6 +83,8 @@ interface Ausencia {
 - Reaproveita `sugerir` no modo "reparo" (preserva todo o resto da escala).
 
 ### Frontend (resumo)
+> **Atualização (07/12/2026):** o painel de ausências virou o popup **Lançar ausência** (F17 em `docs/frontend/spec.md`). O registro agora **aplica a ausência na grade** (`E.aplicarAusencia`) e os pontos de atenção trazem a solução sugerida (F18). O texto abaixo é o desenho original.
+
 - Em `/escala`, painel **Ausências**: formulário (colaborador, de, até, motivo, observação), lista com botão remover.
 - Ao registrar, o front chama `POST /api/escala/cobrir` e mostra **"Dias abaixo da cobertura"** (data, atual/mínimo), destaca as colunas na grade e as células da pessoa ausente (`Atest`/`Impr`).
 - Botão **Sugerir cobertura**: abre a lista de `mudancas` (quem muda, em que dia, de quê para quê). **Aplicar** substitui a escala (e pode **Salvar**). **Ignorar** descarta.

@@ -17,96 +17,140 @@ module.exports = { async rewrites() { return [{ source: "/api/:path*", destinati
 
 ## Estrutura de pastas
 
+Estado real do código em 07/12/2026 (substitui o desenho original: não há pasta `hooks/`; os hooks ficam em `lib/`, e o wizard, a grade e os painéis têm outros nomes).
+
 ```text
 frontend/
-├── package.json
-├── next.config.js
-├── .env.local                      ← NEXT_PUBLIC_USE_MOCK=true|false (não vai para o git)
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx              ← cabeçalho, navegação
-│   │   ├── page.tsx                ← início
-│   │   ├── colaboradores/
-│   │   │   ├── page.tsx            ← lista
-│   │   │   └── novo/page.tsx       ← wizard (2 etapas)
-│   │   └── escala/page.tsx         ← grade da loja
-│   ├── lib/
-│   │   ├── tipos.ts                ← copiado de 02-contrato-api.md
-│   │   ├── api.ts                  ← ÚNICO ponto de acesso à API (real ou mock)
-│   │   ├── mocks.ts                ← dados de mentira, mesmo formato do contrato
-│   │   └── datas.ts                ← formatar DD/MM, semana, dia da semana
-│   ├── hooks/
-│   │   ├── useEscala.ts            ← escala, travas, pontos, ações
-│   │   └── usePontos.ts            ← chama /verificar com debounce
-│   └── components/
-│       ├── Wizard.tsx              ← passos 1 e 2
-│       ├── FormColaborador.tsx     ← etapa 1
-│       ├── GradeEscala.tsx         ← a grade (reutilizada na etapa 2 e em /escala)
-│       ├── CelulaEscala.tsx        ← memoizada
-│       ├── LinhaCobertura.tsx      ← atual / mínimo por dia
-│       ├── PainelPontos.tsx        ← pontos de atenção agrupados
-│       ├── SeletorRegime.tsx
-│       ├── ChipsFolgasFixas.tsx
-│       └── Estados.tsx             ← Carregando, Vazio, Erro
+├── package.json                    ← scripts: dev (porta 3000), build, start
+├── next.config.mjs                 ← rewrite /api/* -> http://localhost:3001/api/*
+├── .env.local                      ← NEXT_PUBLIC_USE_MOCK=0 (fora do git)
+├── public/logo-fullstore.png       ← logo do cabeçalho
+└── src/
+    ├── app/
+    │   ├── layout.tsx              ← fonte Space Grotesk, cabeçalho com logo e Nav
+    │   ├── template.tsx            ← transição de página
+    │   ├── globals.css             ← tokens FullStore, botões, cards, modais, animações
+    │   ├── page.tsx                ← início: hero, cobertura mínima e PaineisHome
+    │   ├── colaboradores/
+    │   │   ├── page.tsx            ← lista, lápis (editar), exclusão, sugerir de novo a linha
+    │   │   └── novo/page.tsx       ← wizard de 2 etapas
+    │   └── escala/page.tsx         ← grade em modo leitura/edição, pontos, ausências
+    ├── lib/
+    │   ├── tipos.ts                ← tipos do contrato (inclui origem "oficial", contaGerente, pesoMeioPeriodo)
+    │   ├── api.ts                  ← ÚNICO ponto de acesso à API (real ou mock); ApiError
+    │   ├── mocks.ts                ← respostas de mentira, mesmo formato do contrato
+    │   ├── datas.ts                ← DD/MM, dia da semana, intervalo
+    │   ├── cobertura.ts            ← só apresentação: peso do meio período e formatação (4,5)
+    │   ├── diffEscala.ts           ← diff das linhas de OUTROS colaboradores; mesclarSoAlvo
+    │   ├── useCarregar.ts          ← carrega, erro, "tentar de novo"
+    │   └── useEscala.ts            ← escala, travas, pontos (verificar) e sugestões (corrigir), com debounce
+    └── components/
+        ├── Grade.tsx + Grade.module.css ← a grade (cabeçalho, células memoizadas, cobertura no rodapé)
+        ├── Pontos.tsx              ← pontos de atenção por tipo + solução sugerida (Aceitar, Recusar, Editar)
+        ├── Barra.tsx               ← exporta Legenda (3 grupos)
+        ├── FormColaborador.tsx     ← campos do colaborador (cadastro e edição) + validarBasico
+        ├── EditarColaborador.tsx   ← janela de edição e exclusão
+        ├── AlteracoesOutros.tsx    ← modal "A sugestão altera a escala de outras pessoas"
+        ├── Ausencias.tsx           ← popup "Lançar ausência"
+        ├── PaineisHome.tsx         ← 3 painéis da home
+        ├── Modal.tsx               ← portal no body, pilha, foco preso
+        ├── Contador.tsx            ← número animado
+        ├── Estado.tsx              ← Carregando, Vazio, Erro
+        └── Nav.tsx                 ← navegação principal
 ```
+
+## Identidade visual (F15)
+
+Tokens do site da empresa em `src/app/globals.css` (variáveis HSL em `:root`):
+
+| Token | Valor |
+| --- | --- |
+| Roxo da marca (`--brand-purple`, `--primary`) | `#6402b1` (hsl 275 98% 35%) |
+| Roxo secundário e escuro | hsl 269 88% 23% e hsl 264 52% 14% (títulos) |
+| Verde da marca (`--brand-green`) | `#48edba` (hsl 163 82% 61%) |
+| Texto (`--foreground`) | `#3c3742` (hsl 259 9% 24%) |
+| Raio (`--radius`) | `0.75rem` |
+| Gradiente | `--gradient-hero` (roxo, 135°) e `--gradient-accent` (verde) |
+| Sombras | `--shadow-elegant` (roxa) e `--shadow-green` |
+| Fonte | **Space Grotesk** (`next/font/google`, variável `--font-space`) com fallback do sistema |
+
+- Estados de alerta: vermelho (`--destructive`), âmbar (`--amber`) e verde de sucesso (`--ok-*`). Cor nunca é o único sinal (texto ou ícone junto).
+- **Animações só com CSS** (`@keyframes` em `globals.css`: `entrar`, `entrar-lado`, `flutua`, `blob`, `brilho`, `pulso`, `pisca`, `halo`, `gira`), sem biblioteca. O `Contador` anima números e `template.tsx` anima a troca de página.
+- **`prefers-reduced-motion`:** respeitado em `globals.css` (reduz as animações).
+- O `Grade.module.css` guarda os estilos da grade (CSS Modules); o restante é CSS global com classes (`btn`, `card`, `modal`, `chip`, `selo`).
 
 ## Mocks e troca para a API real
 
-`lib/api.ts` expõe funções tipadas (`listarColaboradores`, `listarRegimes`, `criarColaborador`, `verificar`, `sugerir`, `salvarEscala`, ...). Cada função faz:
+`lib/api.ts` expõe o objeto `api` com funções tipadas: `loja`, `regimes`, `colaboradores`, `criarColaborador`, `atualizarColaborador`, `excluirColaborador`, `verificar`, `sugerir`, `obterEscala` (404 vira `null`), `salvarEscala`, `ausencias`, `criarAusencia`, `removerAusencia`, `cobrir`, `corrigir` (404 ou 501 vira lista vazia). Cada uma faz:
 
 ```ts
-if (process.env.NEXT_PUBLIC_USE_MOCK === "true") return mocks.xxx();
-return http<T>("/api/xxx", ...);
+const MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "1";
+MOCK ? mocks.xxx() : req("/xxx", ...);   // req() chama fetch("/api/xxx"), que o rewrite do Next leva ao backend
 ```
 
-Em modo mock, `verificar` devolve uma lista estática pequena e `sugerir` devolve uma escala fixa. Basta para desenvolver a UI. Quando o backend avisar o marco M2, mude `NEXT_PUBLIC_USE_MOCK=false`.
+- `NEXT_PUBLIC_USE_MOCK=1`: tudo roda sem backend, com `lib/mocks.ts`. `NEXT_PUBLIC_USE_MOCK=0` (o `.env.local` atual): API real em `http://localhost:3001`.
+- Variável de ambiente é lida na subida: reinicie o `npm run dev` ao trocar.
+- **Aviso:** não rodar `npm run build` com o `npm run dev` ligado. O build sobrescreve a pasta `.next` e corrompe o servidor de desenvolvimento (apague `.next` e suba o dev de novo).
 
-## Modelo de estado (`useEscala`)
+## Modelo de estado (`useEscala`, em `src/lib/useEscala.ts`)
 
 ```ts
-interface EstadoEscala {
-  escala: Escala;                        // trabalham por data
-  travas: Travas;                        // manuais (cadeado)
-  pontos: PontoAtencao[];                // última resposta de /verificar
-  carregando: boolean;
-  inviavel: boolean;
-  avisos: Aviso[];
-}
+// retorno do hook
+{ escala, travas, pontos, verificando, erroVerif, sugestoes, sugestaoErro,
+  aplicarMudancas, aplicarAusencia, limparTravas, alternar, travar, destravarTudo, substituir }
 ```
 
-Ações: `alternar(colab, data)` (muda célula e **trava** manualmente), `travar(colab, data, valor|null)`, `sugerir(novoId?)`, `substituirEscala(e)`.
+- `sugestoes` é um `Map` (chave `tipo|data|colaborador`) com as `SugestaoCorrecao` de `POST /api/escala/corrigir`.
+- A cada mudança da `escala` (debounce de 300 ms), o hook chama `verificar` **e** `corrigir`, e descarta respostas velhas por um contador de sequência (`seq`). Se `corrigir` falhar, os pontos aparecem mesmo assim ("Sugestão indisponível no momento").
+- **Regra de UX:** editar uma célula à mão a **trava** automaticamente. `destravarTudo` volta ao automático.
+- **Folgas fixas** vêm de `Colaborador.folgasFixas`: a grade as marca (📌) nos dias da semana correspondentes.
+- `aplicarAusencia(colab, inicio, fim)` tira a pessoa desses dias na escala em memória e solta as travas dessas células.
+- `aplicarMudancas` aplica as `mudancas` de uma sugestão aceita.
 
-- **Regra de UX:** editar uma célula à mão a **trava** automaticamente (o lojista sabe o que quer). "Sugerir de novo" preserva travas; um botão "Destravar tudo" volta ao automático.
-- **Folgas fixas** vêm do `Colaborador.folgasFixas`: o front as marca como travadas de **folga** nos dias da semana correspondentes. O backend também as aplica, mas o front precisa mostrar.
-- `usePontos(escala)` dispara `verificar` com **debounce 300 ms** e cancela requisição velha (`AbortController`).
+## `Grade`
 
-## `GradeEscala`
-
-- Props: `colaboradores`, `escala`, `travas`, `pontos`, `loja`, `destaqueId?`, `onAlternar`, `onTravar`.
-- Cabeçalho em 2 níveis: semana (S1 a S4) e dia (`seg 01`, `ter 02`, ...). Domingos com marca visual.
-- Linha por colaborador: nome, selo do regime (`5x2`, `4x3`) e selo de meio período.
-- Célula, estados (texto ou ícone + cor):
+- Props: `colaboradores`, `escala`, `travas`, `pontos`, `loja`, `ausencias?`, `destaqueId?`, `modo`, `diasAbaixo?`, `somenteLeitura?`, `celulasSugestao?`, `onAlternar`, `onTravar`.
+- Cabeçalho em 2 níveis: semana e dia (`seg 01`, ...), com `id="col-AAAA-MM-DD"` para rolagem. Domingos com marca visual.
+- Linha por colaborador: nome, selo do regime e selo de meio período.
+- Células (texto ou ícone + cor, `id="cel-<colaborador>-<data>"`):
 
 | Estado | Texto ou ícone | Clicável |
 | --- | --- | --- |
-| Trabalha | `T` | sim (alterna) |
-| Folga | `F` | sim |
-| Folga fixa | `F` + 📌 | não (editar no cadastro) |
-| Travada manual | 🔒 sobre T ou F | sim para destravar |
-| Indisponível | `Fér`, `Pré`, `Dsl` | não |
+| Trabalha | `✔ Trab` | sim (alterna) |
+| Folga | `– Folga` | sim |
+| Folga fixa | ícone de alfinete (📌 na legenda) | sim (**difere da spec F7 original**, que a queria não clicável; escalar nesse dia gera o ponto `folga_fixa`) |
+| Travada manual | ícone de cadeado (🔒) | sim, para destravar |
+| Indisponível | `Adm`, `Deslig`, `Férias`, `Atest`, `Impr` | não |
 | Com ponto de atenção | borda vermelha | sim |
+| Sugestão destacada | realce para ajuste manual | sim |
 
-- `LinhaCobertura`: número atual vs mínimo por dia (vem de `loja.coberturaMinima`); vermelho com texto "faltam N".
-- Teclado: setas movem o foco, Enter ou espaço alterna, `L` trava.
-- Colunas de nomes `position: sticky`; container com `overflow-x: auto`.
-- Cada `CelulaEscala` é `React.memo` e recebe valores primitivos.
+- Rodapé **Cobertura (atual/mín.)**: usa `atual` e `minimo` do ponto `cobertura_minima` quando existe; senão soma os pesos (`lib/cobertura.ts`). Em vermelho com `⚠` quando abaixo.
+- **Teclado:** cada célula é um botão (Tab, Enter, espaço). **Não há** setas nem atalho `L` (cortado).
+- Primeira coluna `position: sticky`; container com rolagem horizontal. `Celula` é `React.memo`.
+- `somenteLeitura`: a grade não responde a clique (usada em `/escala` fora do modo edição).
+
+## `/escala`: leitura, edição e ausências
+
+- Abre em leitura. **Editar escala** abre a confirmação (caixa "Entendi" + **Liberar edição**); **Concluir edição** salva (`PUT /api/escala`).
+- Estado "sujo" compara a escala com a última salva; avisa ao sair (aba e links internos).
+- Sem escala salva: `GET /api/escala` dá 404 e a página usa `POST /api/escala/sugerir` ("Ainda não há escala salva: esta foi sugerida agora").
+- **Lançar ausência**: popup (`Ausencias.tsx`); `POST /api/ausencias` e, em seguida, `aplicarAusencia`. Não usa `cobrir`.
+- Pontos: `Pontos.tsx` mostra a sugestão de cada ponto. Aceitar chama `aplicarMudancas` (exige edição liberada).
+- Home e `?ausencia=1` e `#col-AAAA-MM-DD` abrem o popup e rolam até o dia.
 
 ## Wizard (`/colaboradores/novo`)
 
-- Passo 1 (`FormColaborador`): valida no cliente (campos obrigatórios, folgas fixas <= `regime.folga`); erros `422` da API aparecem por campo.
-- Ao avançar, **não grava ainda**: chama `sugerir({ colaboradorNovo: <rascunho> ... })`. Como o `id` ainda não existe, o front envia `POST /api/colaboradores` já na transição (fica gravado com a escala vazia) e usa o `id` devolvido. **Se o usuário voltar e mudar dados, usa `PUT /api/colaboradores/:id`.** *(Decisão: simplicidade acima de transação.)*
-- Passo 2: `GradeEscala` com `destaqueId` do novo; botões **Sugerir de novo**, **Destravar tudo**, **Voltar**, **Concluir** (`PUT /api/escala`).
-- `inviavel`: faixa amarela com a lista de `avisos`; a escala melhor tentativa continua editável.
+- Etapa 1: `FormColaborador` valida no cliente (`validarBasico`); erros `422` da API aparecem por campo.
+- **Avançar** grava o colaborador (`POST`; `PUT` se voltou e mudou dados) e chama `sugerir({ colaboradorNovo, base: escala atual })`. Se a sugestão falhar, o colaborador **continua gravado** e há "Tentar sugerir de novo", sem duplicar.
+- **F21:** se a sugestão mudou linhas de outros, abre `AlteracoesOutros` (Aceitar alterações, Não aceitar com `mesclarSoAlvo`, Cancelar).
+- Etapa 2: `Grade` com `destaqueId` do novo; botões **Voltar**, **Sugerir de novo** (com confirmação), **Destravar tudo**, **Concluir e salvar** (`PUT /api/escala` e volta à lista).
+- `inviavel`: faixa âmbar com os `avisos`; a melhor tentativa continua editável.
+
+## Edição e exclusão (`/colaboradores`)
+
+- Lápis por linha abre `EditarColaborador` (Modal largo com `FormColaborador` + desligamento). **Salvar** só habilita com mudança.
+- Se a edição afeta a escala (regime, jornada, admissão ou folgas fixas), a lista oferece "sugerir de novo" a linha: `sugerir({ colaboradorNovo: id, base, travas: {} })`, com o modal de F21 e `PUT /api/escala`.
+- Exclusão: confirmação em segundo modal (pilha); 409 e 404 com mensagem em português.
 
 ## Tratamento de erro
 
@@ -114,5 +158,5 @@ Ações: `alternar(colab, data)` (muda célula e **trava** manualmente), `travar
 
 ## Testes
 
-- Mínimo: **testes de componente** da `CelulaEscala` e `usePontos` (se já houver Vitest ou Jest instalado sem custo); caso contrário, **roteiro manual** escrito em `frontend/README.md` com os passos do fluxo principal da spec.
+- Não há Vitest nem Jest instalados: a verificação é o **roteiro manual** em `frontend/README.md` (fluxo principal) e `npm run build` sem erro de tipo.
 - `npm run build` sem erro de tipo é critério de aceite.
