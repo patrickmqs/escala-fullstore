@@ -13,7 +13,7 @@ export interface Colaborador {
   regime: string;
   jornada: "integral" | "meio";
   folgasFixas: Dia[];
-  origem: "csv" | "cadastro";
+  origem: "csv" | "cadastro" | "oficial";
   ferias: { inicio: string; fim: string }[];
 }
 export type NovoColaborador = Omit<Colaborador, "id" | "origem" | "ferias">;
@@ -23,6 +23,8 @@ export interface Loja {
   abreDomingo: boolean;
   periodo: { inicio: string; fim: string };
   coberturaMinima: Record<Dia, number>;
+  contaGerente?: boolean;     // padrão true
+  pesoMeioPeriodo?: number;   // padrão 1
 }
 
 export interface Escala {
@@ -39,6 +41,8 @@ export interface PontoAtencao {
   data: string | null;
   colaborador: string | null;
   mensagem?: string;
+  // presentes em pontos de cobertura_minima
+  atual?: number; minimo?: number; faltam?: number;
 }
 
 export type Travas = Record<string, Record<string, "folga" | "trabalho">>;
@@ -64,5 +68,18 @@ export interface RespCobrir {
   inviavel: boolean;
   avisos: AvisoSugestao[];
 }
+
+export interface MudancaCorrecao { colaborador: string; data: string; de: "trabalha" | "folga" | "ausente"; para: "trabalha" | "folga" }
+
+export interface SugestaoCorrecao {
+  id: string;
+  ponto: PontoAtencao;
+  titulo: string;
+  explicacao: string;
+  mudancas: MudancaCorrecao[];
+  inviavel: boolean;
+  avisos: AvisoSugestao[];
+}
+export interface RespCorrigir { sugestoes: SugestaoCorrecao[] }
 
 export interface ErroApi { erro: string; mensagem: string; campos?: Record<string, string> }

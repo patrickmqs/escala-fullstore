@@ -1,6 +1,6 @@
 import {
   Ausencia, Colaborador, Escala, ErroApi, Loja, NovaAusencia, NovoColaborador,
-  PontoAtencao, Regime, RespCobrir, RespSugerir, Travas,
+  PontoAtencao, Regime, RespCobrir, RespCorrigir, RespSugerir, Travas,
 } from "./tipos";
 import * as mocks from "./mocks";
 
@@ -42,6 +42,9 @@ export const api = {
     MOCK ? mocks.criarColaborador(c) : post("/colaboradores", c),
   atualizarColaborador: (id: string, c: NovoColaborador): Promise<Colaborador> =>
     MOCK ? mocks.atualizarColaborador(id, c) : put(`/colaboradores/${id}`, c),
+  // 204 sem corpo (req já trata); 409 colaborador_oficial e 404 viram ApiError
+  excluirColaborador: (id: string): Promise<void> =>
+    MOCK ? mocks.excluirColaborador(id) : req<void>(`/colaboradores/${encodeURIComponent(id)}`, { method: "DELETE" }),
   verificar: (escala: Escala): Promise<PontoAtencao[]> =>
     MOCK ? mocks.verificar(escala) : post("/escala/verificar", { escala }),
   sugerir: (b: { colaboradorNovo?: string; base?: Escala; travas?: Travas; reescreverTudo?: boolean }): Promise<RespSugerir> =>
@@ -60,4 +63,10 @@ export const api = {
     MOCK ? mocks.removerAusencia(id) : req(`/ausencias/${id}`, { method: "DELETE" }),
   cobrir: (escala: Escala, travas: Travas): Promise<RespCobrir> =>
     MOCK ? mocks.cobrir(escala, travas) : post("/escala/cobrir", { escala, travas }),
+  // 404 (backend ainda sem o endpoint) vira lista vazia: o ponto aparece sem sugestão.
+  corrigir: (escala: Escala, travas: Travas): Promise<RespCorrigir> =>
+    MOCK ? mocks.corrigir(escala, travas) : post<RespCorrigir>("/escala/corrigir", { escala, travas }).catch((e) => {
+      if (e instanceof ApiError && (e.status === 404 || e.status === 501)) return { sugestoes: [] };
+      throw e;
+    }),
 };
