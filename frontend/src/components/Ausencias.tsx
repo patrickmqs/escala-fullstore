@@ -7,10 +7,12 @@ import Modal from "./Modal";
 
 interface Props {
   loja: Loja; colaboradores: Colaborador[]; ausencias: Ausencia[];
-  onRegistrada: (a: Ausencia) => void;   // já com a lista recarregada em quem chama
-  onRemovida: (id: string) => void;
+  // Quem chama aplica na escala, salva e recarrega do servidor; devolve o resultado para exibir aqui.
+  onRegistrada: (a: Ausencia) => Promise<Resultado | void>;
+  onRemovida: (id: string) => Promise<Resultado | void>;
   onFechar: () => void;
 }
+export interface Resultado { tipo: "ok" | "erro"; texto: string }
 type Motivo = "atestado" | "imprevisto";
 
 export default function AusenciasModal({ loja, colaboradores, ausencias, onRegistrada, onRemovida, onFechar }: Props) {
@@ -41,8 +43,9 @@ export default function AusenciasModal({ loja, colaboradores, ausencias, onRegis
     setOcupado(true);
     try {
       const r = await api.criarAusencia({ ...f, observacao: f.observacao.trim() || undefined });
-      onRegistrada(r.ausencia);
-      setOk(`Ausência de ${nome(f.colaborador)} registrada. A escala já foi atualizada.`);
+      const res = await onRegistrada(r.ausencia);
+      if (res?.tipo === "erro") setMsg(res.texto);
+      else setOk(res?.texto ?? `Ausência de ${nome(f.colaborador)} registrada. A escala já foi atualizada.`);
       setF({ ...f, colaborador: "", inicio: "", fim: "", observacao: "" });
     } catch (er) {
       if (er instanceof ApiError) { setMsg(er.message); setErros(er.campos || {}); } else setMsg(String(er));
@@ -50,7 +53,11 @@ export default function AusenciasModal({ loja, colaboradores, ausencias, onRegis
   }
   async function remover(id: string) {
     setOcupado(true); setMsg(null); setOk(null);
-    try { await api.removerAusencia(id); onRemovida(id); } catch (er) { setMsg((er as Error).message); } finally { setOcupado(false); }
+    try {
+      await api.removerAusencia(id);
+      const res = await onRemovida(id);
+      if (res?.tipo === "erro") setMsg(res.texto); else if (res) setOk(res.texto);
+    } catch (er) { setMsg((er as Error).message); } finally { setOcupado(false); }
   }
 
   return (
@@ -90,7 +97,7 @@ export default function AusenciasModal({ loja, colaboradores, ausencias, onRegis
           </li>
         ))}
       </ul>
-      {ausencias.length > 0 && <small>Remover uma ausência não recoloca a pessoa na escala: ajuste na edição ou aceite uma sugestão.</small>}
+      {ausencias.length > 0 && <small>Ao remover uma ausência, a pessoa volta aos dias do período em que trabalhava na escala salva (exceto dias cobertos por outra ausência dela), e a escala é salva. Fora do modo edição o salvamento é automático.</small>}
     </Modal>
   );
 }

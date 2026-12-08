@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { useAoFoco } from "@/lib/useRevalidar";
+import { intervalo } from "@/lib/datas";
 import { useCarregar } from "@/lib/useCarregar";
 import { useEscala } from "@/lib/useEscala";
-import { Ausencia, Escala, SugestaoCorrecao } from "@/lib/tipos";
+import { Ausencia, Colaborador, Escala, Loja, SugestaoCorrecao } from "@/lib/tipos";
 import { Carregando, Erro } from "@/components/Estado";
 import Grade from "@/components/Grade";
 import Pontos from "@/components/Pontos";
-import AusenciasModal from "@/components/Ausencias";
+import AusenciasModal, { Resultado } from "@/components/Ausencias";
 import Modal from "@/components/Modal";
 import Legenda from "@/components/Barra";
 
@@ -16,6 +18,25 @@ const IconeAusencia = () => (
     <rect x="2" y="3" width="12" height="11" rx="2" /><path d="M2 6.5h12M5 1.5v3M11 1.5v3M6.3 9.2l3.4 3M9.7 9.2l-3.4 3" />
   </svg>
 );
+
+// Tira a pessoa dos dias da ausência (só dias que existem na escala).
+function tirarAusencia(e: Escala, a: Ausencia): Escala {
+  const t = { ...e.trabalham };
+  for (const d of intervalo(a.inicio, a.fim)) if (d in t) t[d] = t[d].filter((x) => x !== a.colaborador);
+  return { ...e, trabalham: t };
+}
+// Devolve a pessoa aos dias do período em que ela trabalhava na escala salva,
+// ignorando dias cobertos por outra ausência dela.
+function reporAusencia(e: Escala, a: Ausencia, outras: Ausencia[], salva: Escala | null): Escala {
+  if (!salva) return e;
+  const t = { ...e.trabalham };
+  for (const d of intervalo(a.inicio, a.fim)) {
+    if (!(d in t) || !salva.trabalham[d]?.includes(a.colaborador) || t[d].includes(a.colaborador)) continue;
+    if (outras.some((o) => o.colaborador === a.colaborador && d >= o.inicio && d <= o.fim)) continue;
+    t[d] = [...t[d], a.colaborador];
+  }
+  return { ...e, trabalham: t };
+}
 
 export default function PaginaEscala() {
   const base = useCarregar(async () => {
@@ -35,10 +56,19 @@ export default function PaginaEscala() {
   const [entendi, setEntendi] = useState(false);
   const [modalAus, setModalAus] = useState(false);
   const [celSug, setCelSug] = useState<Set<string>>(new Set());
+  const [lojaS, setLojaS] = useState<Loja | null>(null);
+  const [colabsS, setColabsS] = useState<Colaborador[] | null>(null);
+  const [semSalva, setSemSalva] = useState<boolean | null>(null);
+  const escalaRef = useRef<Escala | null>(null);
+  const ausRef = useRef<Ausencia[]>([]);
+  const editandoRef = useRef(false);
+  const sujoRef = useRef(false);
+  const ocupadoRef = useRef(false);
 
   useEffect(() => {
     if (!base.dados) return;
     E.substituir(base.dados.escala); setAus(base.dados.aus);
+    setLojaS(base.dados.loja); setColabsS(base.dados.colabs); setSemSalva(base.dados.geradaAgora);
     baseEscala.current = base.dados.escala;
     setBaseline(base.dados.geradaAgora ? "" : JSON.stringify(base.dados.escala));
   }, [base.dados]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -61,6 +91,70 @@ export default function PaginaEscala() {
   }, [pronta]);
 
   const sujo = !!E.escala && JSON.stringify(E.escala) !== baseline;
+  escalaRef.current = E.escala; ausRef.current = aus; editandoRef.current = editando; sujoRef.current = sujo; ocupadoRef.current = ocupado;
+
+  // Releitura em segundo plano (sem skeleton). A escala só é relida se não há edição nem alteração pendente.
+  async function atualizarDados(comEscala = false) {
+    try {
+      const [l, c, a] = await Promise.all([api.loja(), api.colaboradores(), api.ausencias()]);
+      setLojaS(l); setColabsS(c); setAus(a);
+      if (comEscala && !editandoRef.current && !sujoRef.current) {
+        const e = await api.obterEscala();
+        if (e && !editandoRef.current && !sujoRef.current && !ocupadoRef.current
+          && JSON.stringify(e) !== JSON.stringify(escalaRef.current)) {
+          E.substituir(e); baseEscala.current = e; setBaseline(JSON.stringify(e)); setSemSalva(false);
+        }
+      }
+    } catch { /* mantém o que já está na tela */ }
+  }
+  useAoFoco(() => { if (escalaRef.current && !ocupadoRef.current) void atualizarDados(true); });
+
+  // Grava a escala já ajustada pela ausência (fora do modo edição). Nunca lança erro.
+  async function salvarAuto(nova: Escala, textoOk: string): Promise<Resultado> {
+    setOcupado(true); ocupadoRef.current = true;
+    try {
+      const r = await api.salvarEscala(nova);
+      setBaseline(JSON.stringify(nova)); baseEscala.current = nova; setSemSalva(false);
+      const texto = `${textoOk}. Pontos de atenção: ${r.pontos.length}.`;
+      setMsg(texto);
+      return { tipo: "ok", texto };
+    } catch (e) {
+      const texto = `A ausência foi registrada, mas não foi possível salvar a escala: ${(e as Error).message}. Use "Salvar escala" para tentar de novo.`;
+      setMsg(texto);
+      return { tipo: "erro", texto };
+    } finally { setOcupado(false); ocupadoRef.current = false; }
+  }
+  async function aoRegistrar(a: Ausencia): Promise<Resultado> {
+    setAus((l) => (l.some((x) => x.id === a.id) ? l : [...l, a]));
+    E.aplicarAusencia(a.colaborador, a.inicio, a.fim);
+    const atual = escalaRef.current;
+    let res: Resultado;
+    if (!atual) res = { tipo: "ok", texto: "Ausência registrada." };
+    else {
+      const nova = tirarAusencia(atual, a);
+      E.substituir(nova);
+      if (editandoRef.current) res = { tipo: "ok", texto: "Ausência registrada e aplicada na edição em andamento. Ela será salva em \"Concluir edição\"." };
+      else res = await salvarAuto(nova, "Ausência registrada e escala salva");
+    }
+    await atualizarDados();
+    return res;
+  }
+  async function aoRemover(id: string): Promise<Resultado> {
+    const a = ausRef.current.find((x) => x.id === id);
+    setAus((l) => l.filter((x) => x.id !== id));
+    const atual = escalaRef.current;
+    let res: Resultado = { tipo: "ok", texto: "Ausência removida." };
+    if (a && atual) {
+      const outras = ausRef.current.filter((x) => x.id !== id);
+      const nova = reporAusencia(atual, a, outras, baseEscala.current);
+      E.substituir(nova);
+      if (editandoRef.current) res = { tipo: "ok", texto: "Ausência removida; a pessoa voltou aos dias em que trabalhava na escala salva. Salve em \"Concluir edição\"." };
+      else res = await salvarAuto(nova, "Ausência removida, pessoa devolvida à escala e escala salva");
+      if (res.tipo === "erro") res = { tipo: "erro", texto: res.texto.replace("A ausência foi registrada", "A ausência foi removida") };
+    }
+    await atualizarDados();
+    return res;
+  }
 
   // Aviso ao sair com alterações não salvas (aba/atualizar e links internos).
   useEffect(() => {
@@ -78,7 +172,9 @@ export default function PaginaEscala() {
 
   if (base.carregando) return <Carregando tipo="grade" />;
   if (base.erro || !base.dados) return <Erro erro={base.erro || "Sem dados"} onRetry={base.recarregar} />;
-  const { loja, colabs, geradaAgora } = base.dados;
+  const loja = lojaS ?? base.dados.loja;
+  const colabs = colabsS ?? base.dados.colabs;
+  const geradaAgora = semSalva ?? base.dados.geradaAgora;
   if (!E.escala) return <Carregando tipo="grade" />;
 
 
@@ -110,8 +206,9 @@ export default function PaginaEscala() {
     try {
       const r = await api.salvarEscala(E.escala);
       const json = JSON.stringify(E.escala);
-      setBaseline(json); baseEscala.current = E.escala; setEditando(false); setCelSug(new Set());
+      setBaseline(json); baseEscala.current = E.escala; setEditando(false); setCelSug(new Set()); setSemSalva(false);
       setMsg(`Escala salva. Pontos de atenção: ${r.pontos.length}.`);
+      void atualizarDados();
     } catch (e) { setMsg(`Erro ao salvar: ${(e as Error).message}`); } finally { setOcupado(false); }
   }
   function descartar() {
@@ -179,8 +276,7 @@ export default function PaginaEscala() {
       )}
       {modalAus && (
         <AusenciasModal loja={loja} colaboradores={colabs} ausencias={aus} onFechar={() => setModalAus(false)}
-          onRegistrada={(a) => { setAus((l) => [...l, a]); E.aplicarAusencia(a.colaborador, a.inicio, a.fim); }}
-          onRemovida={(id) => setAus((l) => l.filter((x) => x.id !== id))} />
+          onRegistrada={aoRegistrar} onRemovida={aoRemover} />
       )}
     </>
   );

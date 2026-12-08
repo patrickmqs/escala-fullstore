@@ -150,7 +150,7 @@ function Ausencias({ loja }: { loja: Loja }) {
   const { dados, erro, carregando, recarregar } = useCarregar(async () => {
     const [aus, colabs] = await Promise.all([api.ausencias(), api.colaboradores()]);
     return montar(loja, colabs, aus);
-  });
+  }, { aoFoco: true });
   const icone = <Ico><rect x="3" y="4" width="18" height="17" rx="3" /><path d="M3 9h18M8 2v4M16 2v4" /></Ico>;
   return (
     <Painel id="tit-aus" titulo="Ausências do período" icone={icone}>
@@ -181,7 +181,7 @@ export default function PaineisHome({ loja }: { loja: Loja }) {
   const v = useCarregar(async () => {
     const escala = await api.obterEscala();
     return escala ? api.verificar(escala) : null;
-  });
+  }, { aoFoco: true });
   return (
     <div className="home-paineis stagger">
       <Saude {...v} />

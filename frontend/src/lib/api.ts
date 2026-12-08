@@ -19,6 +19,7 @@ async function req<T>(caminho: string, init?: RequestInit): Promise<T> {
   try {
     r = await fetch(`/api${caminho}`, {
       ...init,
+      cache: "no-store",
       headers: { "Content-Type": "application/json" },
     });
   } catch {

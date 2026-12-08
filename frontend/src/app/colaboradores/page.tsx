@@ -25,7 +25,7 @@ function status(c: Colaborador): string {
 }
 
 export default function Lista() {
-  const { dados, erro, carregando, recarregar, setDados } = useCarregar(api.colaboradores);
+  const { dados, erro, carregando, recarregar, revalidar, setDados } = useCarregar(api.colaboradores, { aoFoco: true });
   const reg = useCarregar(api.regimes);
   const [editando, setEditando] = useState<Colaborador | null>(null);
   const [gravando, setGravando] = useState(false);
@@ -47,6 +47,7 @@ export default function Lista() {
     setDados((ds) => (ds ? ds.map((x) => (x.id === novo.id ? novo : x)) : ds));
     setDestaque(novo.id); setGravando(false); setEditando(null);
     avisar("Colaborador atualizado");
+    void revalidar();
     if (afetaEscala) { setSugMsg(null); setSugerirPara(novo); }
   }
   function excluido(c: Colaborador) {
@@ -57,6 +58,7 @@ export default function Lista() {
     setTimeout(() => {
       setDados((ds) => (ds ? ds.filter((x) => x.id !== c.id) : ds));
       setSaindo((s) => (s === c.id ? null : s));
+      void revalidar();
     }, 380);
   }
   async function sugerirLinha() {
@@ -87,7 +89,7 @@ export default function Lista() {
         : { tipo: "ok", texto: `Linha de ${sugerirPara.nome} sugerida de novo e salva na escala.` });
     } catch (e) {
       setSugMsg({ tipo: "erro", texto: `Não foi possível ajustar a escala (${e instanceof ApiError || e instanceof Error ? e.message : "erro"}). A edição do colaborador continua salva.` });
-    } finally { setSugOcupado(false); }
+    } finally { setSugOcupado(false); void revalidar(); }
   }
   return (
     <>
