@@ -28,12 +28,12 @@ test('A11 regime 6x1 recusado (422) e sem gravar; regimes nao lista 6x1', async 
     const r = await s.chama('POST', '/colaboradores', novo);
     assert.equal(r.status, 422);
     assert.equal(r.corpo.erro, 'regime_proibido');
-    assert.equal((await s.chama('GET', '/colaboradores')).corpo.length, 11);
-    assert.deepEqual((await s.chama('GET', '/regimes')).corpo.map((x) => x.id), ['5x2', '4x3']);
+    assert.equal((await s.chama('GET', '/colaboradores')).corpo.length, 12);
+    assert.deepEqual((await s.chama('GET', '/regimes')).corpo.map((x) => x.id), ['5x2', '4x3', '3x4', '2x5', '1x6']);
     const ok = await s.chama('POST', '/colaboradores', { ...novo, regime: '4x3', jornada: 'meio', folgasFixas: ['dom'] });
     assert.equal(ok.status, 201);
-    assert.equal(ok.corpo.id, 'C9001');
-    assert.equal((await s.chama('GET', '/colaboradores')).corpo.length, 12);
+    assert.equal(ok.corpo.id, 'C9002'); // C9001 e o Otavio oficial
+    assert.equal((await s.chama('GET', '/colaboradores')).corpo.length, 13);
   } finally { s.fechar(); }
 });
 
@@ -94,5 +94,66 @@ test('PUT/GET escala', async () => {
     assert.equal(r.status, 200);
     assert.equal(r.corpo.salvo, true);
     assert.deepEqual((await s.chama('GET', '/escala')).corpo, oficial);
+  } finally { s.fechar(); }
+});
+
+test('PUT /colaboradores/:id edita nome, cargo e admissao; valida 422 por campo', async () => {
+  const s = await subir();
+  try {
+    const csv = (await s.chama('GET', '/colaboradores')).corpo.find((c) => c.origem === 'csv' && c.cargo === 'vendedor');
+    const r = await s.chama('PUT', `/colaboradores/${csv.id}`, { nome: '  Novo Nome ', cargo: 'gerente', admissao: '2020-05-01', regime: '4x3', folgasFixas: ['dom', 'seg', 'ter'] });
+    assert.equal(r.status, 200);
+    assert.equal(r.corpo.id, csv.id);
+    assert.equal(r.corpo.nome, 'Novo Nome');
+    assert.equal(r.corpo.cargo, 'gerente');
+    assert.equal(r.corpo.origem, 'csv');
+    const g = (await s.chama('GET', '/colaboradores')).corpo.find((c) => c.id === csv.id);
+    assert.equal(g.admissao, '2020-05-01');
+    assert.equal(g.regime, '4x3');
+    // erros por campo
+    const e1 = await s.chama('PUT', `/colaboradores/${csv.id}`, { nome: ' ', cargo: 'x', admissao: 'ontem' });
+    assert.equal(e1.status, 422);
+    assert.deepEqual(Object.keys(e1.corpo.campos).sort(), ['admissao', 'cargo', 'nome']);
+    const e2 = await s.chama('PUT', `/colaboradores/${csv.id}`, { regime: '5x2' });
+    assert.equal(e2.status, 422);
+    assert.ok(e2.corpo.campos.folgasFixas);
+    assert.equal((await s.chama('PUT', `/colaboradores/${csv.id}`, { regime: '6x1' })).corpo.erro, 'regime_proibido');
+    assert.equal((await s.chama('PUT', `/colaboradores/${csv.id}`, { folgasFixas: ['dom', 'dom'] })).status, 422);
+    assert.equal((await s.chama('PUT', '/colaboradores/NAO', { nome: 'x' })).status, 404);
+    // cadastrado
+    const novo = await s.chama('POST', '/colaboradores', { nome: 'Cad', cargo: 'vendedor', admissao: '2027-01-01' });
+    const ed = await s.chama('PUT', `/colaboradores/${novo.corpo.id}`, { nome: 'Cad 2', admissao: '2027-02-01' });
+    assert.equal(ed.status, 200);
+    assert.equal(ed.corpo.nome, 'Cad 2');
+    assert.equal(ed.corpo.origem, 'cadastro');
+    assert.equal((await s.chama('GET', '/colaboradores')).corpo.length, 13);
+  } finally { s.fechar(); }
+});
+
+test('sugerir com colaboradorNovo existente recalcula so a linha dele (novo regime/folga fixa)', async () => {
+  const s = await subir();
+  try {
+    const alvo = 'C0031';
+    const ed = await s.chama('PUT', `/colaboradores/${alvo}`, { regime: '4x3', folgasFixas: ['qua'] });
+    assert.equal(ed.status, 200);
+    const r = await s.chama('POST', '/escala/sugerir', { colaboradorNovo: alvo, base: oficial, travas: {} });
+    assert.equal(r.status, 200);
+    const t = r.corpo.escala.trabalham;
+    const quartas = Object.keys(t).filter((d) => new Date(d + 'T12:00:00Z').getUTCDay() === 3);
+    for (const d of quartas) assert.ok(!t[d].includes(alvo), `folga fixa violada em ${d}`);
+    assert.ok(Object.values(t).some((ids) => ids.includes(alvo)));
+    // demais linhas preservadas (a base oficial ja cobre o minimo; so o alvo muda)
+    let alteradas = 0;
+    for (const d of Object.keys(oficial.trabalham)) {
+      const a = oficial.trabalham[d].filter((i) => i !== alvo).sort().join();
+      const b = t[d].filter((i) => i !== alvo).sort().join();
+      if (a !== b) alteradas++;
+    }
+    assert.deepEqual(r.corpo.pontos, []);
+    assert.ok(alteradas <= 6, `muitas linhas alheias alteradas: ${alteradas}`); // so ajusta as demais se a cobertura exigir
+    // trava respeitada
+    const dia = Object.keys(t).find((d) => !quartas.includes(d) && t[d].includes(alvo));
+    const r2 = await s.chama('POST', '/escala/sugerir', { colaboradorNovo: alvo, base: oficial, travas: { [alvo]: { [dia]: 'folga' } } });
+    assert.ok(!r2.corpo.escala.trabalham[dia].includes(alvo));
   } finally { s.fechar(); }
 });

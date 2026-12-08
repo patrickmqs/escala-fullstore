@@ -3,10 +3,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { CAMINHO_CADASTROS, RAIZ, carregarDados } from '../core/carregarDados.js';
 import { cobrir } from '../core/cobrir.js';
-import { dataValida, ORDEM_SEMANA } from '../core/datas.js';
+import { corrigir } from '../core/corrigir.js';
+import { dataValida, intervalo, ORDEM_SEMANA } from '../core/datas.js';
 import { regimePorId, regimesPublicos, validarRegime } from '../core/regimes.js';
 import { sugerir } from '../core/sugerir.js';
-import { verificar } from '../core/verificar.js';
+import { CONTA_GERENTE, PESO_MEIO_PERIODO, disponivel, verificar } from '../core/verificar.js';
 import { gravarCadastros, lerCadastros, proximoId } from '../store/cadastros.js';
 
 const LOJA = 'L004';
@@ -23,13 +24,34 @@ function validarEscala(e) {
   return null;
 }
 
-export function criarApp({ caminhoCadastros = CAMINHO_CADASTROS, caminhoEscala = join(RAIZ, 'saida', 'escala.json') } = {}) {
+function lerEscalaArquivo(caminho) {
+  if (!existsSync(caminho)) return null;
+  try {
+    const e = JSON.parse(readFileSync(caminho, 'utf8'));
+    return validarEscala(e) ? null : e;
+  } catch {
+    return null; // arquivo vazio ou malformado: tratado como ausente
+  }
+}
+
+// caminhoEscala = escala OFICIAL (saida/escala.json, so dados/, a API apenas le).
+// caminhoTrabalho = escala editavel, inclui os cadastrados (a API le e grava aqui; P3).
+export function criarApp({
+  caminhoCadastros = CAMINHO_CADASTROS,
+  caminhoEscala = join(RAIZ, 'saida', 'escala.json'),
+  caminhoTrabalho = join(dirname(caminhoCadastros), 'escala-trabalho.json'),
+} = {}) {
+  const escalaAtual = () => lerEscalaArquivo(caminhoTrabalho) ?? lerEscalaArquivo(caminhoEscala);
+  const gravarTrabalho = (e) => {
+    mkdirSync(dirname(caminhoTrabalho), { recursive: true });
+    writeFileSync(caminhoTrabalho, JSON.stringify(e, null, 2) + '\n');
+  };
   const app = express();
   app.use(express.json({ limit: '2mb' }));
   const dados = () => carregarDados(LOJA, { completo: true, cadastros: lerCadastros(caminhoCadastros) });
   const publico = ({ ausencias, ...c }) => ({ ...c, ausencias });
 
-  app.get('/api/loja', (req, res) => res.json(dados().loja));
+  app.get('/api/loja', (req, res) => res.json({ ...dados().loja, contaGerente: CONTA_GERENTE, pesoMeioPeriodo: PESO_MEIO_PERIODO }));
   app.get('/api/regimes', (req, res) => res.json(regimesPublicos()));
   app.get('/api/colaboradores', (req, res) => res.json(dados().colaboradores.map(publico)));
 
@@ -66,6 +88,14 @@ export function criarApp({ caminhoCadastros = CAMINHO_CADASTROS, caminhoEscala =
     };
     cad.colaboradores.push(novo);
     gravarCadastros(cad, caminhoCadastros);
+    // T2: o novo entra na escala de trabalho com a linha sugerida (nunca com 0 dias).
+    try {
+      const { loja, colaboradores } = dados();
+      const base = escalaAtual();
+      gravarTrabalho(sugerir({ loja, colaboradores, base, travas: {}, colaboradorNovo: novo.id }).escala);
+    } catch (e) {
+      console.error('Falha ao incluir o novo colaborador na escala de trabalho:', e);
+    }
     res.status(201).json({ ...novo, ausencias: [] });
   });
 
@@ -74,13 +104,37 @@ export function criarApp({ caminhoCadastros = CAMINHO_CADASTROS, caminhoEscala =
     if (!atual) return erro(res, 404, 'nao_encontrado', 'Colaborador não encontrado.');
     const b = req.body ?? {};
     const campos = {};
-    for (const k of ['regime', 'jornada', 'folgasFixas', 'anotacao', 'desligamento']) if (k in b) campos[k] = b[k];
+    for (const k of ['nome', 'cargo', 'admissao', 'regime', 'jornada', 'folgasFixas', 'anotacao', 'desligamento']) if (k in b) campos[k] = b[k];
+    if (typeof campos.nome === 'string') campos.nome = campos.nome.trim();
     const v = validarColaborador({ ...atual, ...campos }, true);
     if (v) return erro(res, v.status, v.erro, v.mensagem, v.campos);
     const cad = lerCadastros(caminhoCadastros);
     cad.sobreposicoes[atual.id] = { ...(cad.sobreposicoes[atual.id] ?? {}), ...campos };
     gravarCadastros(cad, caminhoCadastros);
     res.json(publico(dados().colaboradores.find((c) => c.id === atual.id)));
+  });
+
+  // Exclui um colaborador CADASTRADO pelo sistema. Os de dados/ (CSV, somente leitura) nao podem ser excluidos.
+  app.delete('/api/colaboradores/:id', (req, res) => {
+    const id = req.params.id;
+    const cad = lerCadastros(caminhoCadastros);
+    const i = cad.colaboradores.findIndex((c) => c.id === id);
+    if (i < 0) {
+      if (dados().colaboradores.some((c) => c.id === id)) {
+        return erro(res, 409, 'colaborador_oficial', 'Colaboradores da base oficial (dados/) não podem ser excluídos. Para encerrar o vínculo, use a data de desligamento.');
+      }
+      return erro(res, 404, 'nao_encontrado', 'Colaborador não encontrado.');
+    }
+    cad.colaboradores.splice(i, 1);
+    delete cad.sobreposicoes[id];
+    cad.ausencias = cad.ausencias.filter((a) => a.colaborador !== id);
+    gravarCadastros(cad, caminhoCadastros);
+    const e = lerEscalaArquivo(caminhoTrabalho);
+    if (e) {
+      for (const d of Object.keys(e.trabalham)) e.trabalham[d] = e.trabalham[d].filter((x) => x !== id);
+      gravarTrabalho(e); // nunca toca a escala oficial (P3)
+    }
+    res.status(204).end();
   });
 
   const lerEscalaCorpo = (req, res) => {
@@ -104,16 +158,35 @@ export function criarApp({ caminhoCadastros = CAMINHO_CADASTROS, caminhoEscala =
     res.json(sugerir({ loja, colaboradores, base, travas, colaboradorNovo, reescreverTudo }));
   });
 
+  // Garante linhas: quem esta ativo no periodo e nao tem nenhum dia na escala de trabalho recebe uma
+  // linha sugerida (demais linhas preservadas). Grava so na escala de trabalho, nunca na oficial.
+  const garantirLinhas = () => {
+    try {
+      const e = escalaAtual();
+      if (!e) return;
+      const { loja, colaboradores } = dados();
+      const dias = intervalo(loja.periodo.inicio, loja.periodo.fim);
+      const comLinha = new Set(Object.values(e.trabalham).flat());
+      const faltando = colaboradores.filter((c) => !comLinha.has(c.id) && dias.some((d) => disponivel(c, d))).map((c) => c.id);
+      if (!faltando.length) return;
+      gravarTrabalho(sugerir({ loja, colaboradores, base: e, travas: {}, novos: faltando, preservar: true }).escala);
+    } catch (err) {
+      console.error('Falha ao garantir as linhas da escala de trabalho:', err);
+    }
+  };
+  garantirLinhas();
+
   app.get('/api/escala', (req, res) => {
-    if (!existsSync(caminhoEscala)) return erro(res, 404, 'sem_escala', 'Nenhuma escala salva.');
-    res.json(JSON.parse(readFileSync(caminhoEscala, 'utf8')));
+    garantirLinhas();
+    const e = escalaAtual();
+    if (!e) return erro(res, 404, 'sem_escala', 'Nenhuma escala salva.');
+    res.json(e);
   });
 
   app.put('/api/escala', (req, res) => {
     const msg = validarEscala(req.body);
     if (msg) return erro(res, 422, 'escala_invalida', msg);
-    mkdirSync(dirname(caminhoEscala), { recursive: true });
-    writeFileSync(caminhoEscala, JSON.stringify(req.body, null, 2) + '\n');
+    gravarTrabalho(req.body); // nunca grava na escala oficial (P3)
     const { loja, colaboradores } = dados();
     res.json({ salvo: true, pontos: verificar(req.body, loja, colaboradores) });
   });
@@ -122,7 +195,8 @@ export function criarApp({ caminhoCadastros = CAMINHO_CADASTROS, caminhoEscala =
   app.get('/api/ausencias', (req, res) => res.json(lerCadastros(caminhoCadastros).ausencias));
 
   app.post('/api/ausencias', (req, res) => {
-    const { colaborador, inicio, fim, motivo, observacao } = req.body ?? {};
+    const { colaborador, inicio, fim, motivo, observacao, escala, travas } = req.body ?? {};
+    if (escala != null) { const m = validarEscala(escala); if (m) return erro(res, 422, 'escala_invalida', m); }
     const { loja, colaboradores } = dados();
     const campos = {};
     if (!colaboradores.some((c) => c.id === colaborador)) campos.colaborador = 'colaborador não existe';
@@ -136,7 +210,14 @@ export function criarApp({ caminhoCadastros = CAMINHO_CADASTROS, caminhoEscala =
     cad.ausencias.push(ausencia);
     gravarCadastros(cad, caminhoCadastros);
     const fora = fim < loja.periodo.inicio || inicio > loja.periodo.fim;
-    res.status(201).json({ ausencia, aviso: fora ? 'fora_do_periodo' : null });
+    const resposta = { ausencia, aviso: fora ? 'fora_do_periodo' : null };
+    if (escala != null) {
+      // Impacto e sugestao de cobertura ja com a ausencia registrada (compativel: so quando a escala e enviada).
+      const d = dados();
+      const { impacto, candidatos, sugestao, inviavel, avisos } = cobrir({ loja: d.loja, colaboradores: d.colaboradores, escala, travas: travas ?? {} });
+      Object.assign(resposta, { impacto, candidatos, sugestao, inviavel, avisos });
+    }
+    res.status(201).json(resposta);
   });
 
   app.delete('/api/ausencias/:id', (req, res) => {
@@ -152,7 +233,24 @@ export function criarApp({ caminhoCadastros = CAMINHO_CADASTROS, caminhoEscala =
     res.json(cobrir({ loja, colaboradores, escala: e, travas: req.body.travas ?? {} }));
   });
 
+  app.post('/api/escala/corrigir', (req, res) => {
+    const e = lerEscalaCorpo(req, res); if (!e) return;
+    const { loja, colaboradores } = dados();
+    res.json(corrigir({ loja, colaboradores, escala: e, travas: req.body.travas ?? {} }));
+  });
+
   app.use((req, res) => erro(res, 404, 'nao_encontrado', 'Rota não encontrada.'));
-  app.use((err, req, res, next) => erro(res, err.status ?? 500, 'erro_interno', err.message)); // eslint-disable-line no-unused-vars
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    const status = err.status ?? err.statusCode ?? 500;
+    if (status >= 500) console.error(`[erro] ${req.method} ${req.originalUrl}:`, err);
+    const codigo = status === 400 ? 'json_invalido' : 'erro_interno';
+    res.status(status).json({
+      erro: codigo,
+      mensagem: status === 400 ? `Corpo da requisição inválido: ${err.message}` : `Erro interno em ${req.method} ${req.originalUrl}: ${err.message}`,
+      detalhe: { rota: `${req.method} ${req.originalUrl}`, tipo: err.name, ...(status >= 500 && err.stack ? { pilha: String(err.stack).split('\n').slice(0, 4).map((l) => l.trim()) } : {}) },
+    });
+  });
   return app;
 }
