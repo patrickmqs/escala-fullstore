@@ -7,6 +7,7 @@ import { REGIME_PADRAO } from './regimes.js';
 
 export const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 export const CAMINHO_CADASTROS = join(RAIZ, 'backend', 'data', 'cadastros.json');
+export const CAMINHO_OFICIAIS = join(RAIZ, 'backend', 'config', 'colaboradores-oficiais.json');
 const DIAS_CSV = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
 
 const PERIODO = { inicio: '2027-03-01', fim: '2027-03-28' };
@@ -29,14 +30,20 @@ export function lerCadastros(caminho = CAMINHO_CADASTROS) {
   }
 }
 
+export function lerOficiais(caminho = CAMINHO_OFICIAIS) {
+  if (!existsSync(caminho)) return [];
+  return JSON.parse(readFileSync(caminho, 'utf8')).colaboradores ?? [];
+}
+
 export const ordenar = (lista) =>
   [...lista].sort((a, b) => (a.cargo === 'gerente' ? 0 : 1) - (b.cargo === 'gerente' ? 0 : 1) || a.nome.localeCompare(b.nome, 'pt-BR'));
 
 /**
  * Le dados/ (somente leitura), limpa e devolve { loja, colaboradores, ausencias }.
- * completo=true soma backend/data/cadastros.json (cadastrados, sobreposicoes e ausencias).
+ * Sempre soma os colaboradores oficiais versionados (backend/config/colaboradores-oficiais.json).
+ * completo=true soma tambem backend/data/cadastros.json (cadastrados, sobreposicoes e ausencias).
  */
-export function carregarDados(lojaId = 'L004', { completo = false, raiz = RAIZ, cadastros = null } = {}) {
+export function carregarDados(lojaId = 'L004', { completo = false, raiz = RAIZ, cadastros = null, oficiais = null } = {}) {
   const l = lerCsv(raiz, 'lojas.csv').find((x) => x.loja_id === lojaId);
   if (!l) throw new Error(`Loja "${lojaId}" não encontrada em dados/lojas.csv`);
   const cob = lerCsv(raiz, 'cobertura_minima.csv').find((x) => x.loja_id === lojaId);
@@ -65,10 +72,16 @@ export function carregarDados(lojaId = 'L004', { completo = false, raiz = RAIZ, 
     });
   }
 
+  for (const c of oficiais ?? lerOficiais()) {
+    if (vistos.has(c.id)) continue;
+    vistos.add(c.id);
+    colaboradores.push({ ferias: [], folgasFixas: [], ...c, origem: 'oficial', ausencias: [] });
+  }
+
   let ausencias = [];
   if (completo) {
     const cad = cadastros ?? lerCadastros();
-    for (const c of cad.colaboradores) colaboradores.push({ ferias: [], ...c, origem: 'cadastro', ausencias: [] });
+    for (const c of cad.colaboradores) if (!vistos.has(c.id)) colaboradores.push({ ferias: [], ...c, origem: 'cadastro', ausencias: [] });
     for (const c of colaboradores) Object.assign(c, cad.sobreposicoes?.[c.id] ?? {});
     ausencias = cad.ausencias ?? [];
     for (const a of ausencias) {

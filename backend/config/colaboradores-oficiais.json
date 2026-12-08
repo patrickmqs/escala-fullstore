@@ -1,0 +1,18 @@
+{
+  "comentario": "Colaboradores da escala OFICIAL que nao estao em dados/ (somente leitura). Versionado no git; separado do estado volatil de backend/data/. Admissao de Otavio (2027-03-01) e suposicao.",
+  "colaboradores": [
+    {
+      "id": "C9001",
+      "nome": "Otávio",
+      "cargo": "vendedor",
+      "admissao": "2027-03-01",
+      "desligamento": null,
+      "anotacao": "Meio período, regime 4x3, sem folga fixa.",
+      "regime": "4x3",
+      "jornada": "meio",
+      "folgasFixas": [],
+      "origem": "oficial",
+      "ferias": []
+    }
+  ]
+}

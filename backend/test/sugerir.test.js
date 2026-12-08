@@ -38,12 +38,12 @@ test('A14 travas impossiveis: inviavel=true com avisos, nunca quebra calado', ()
 
 test('B8 novo colaborador: preserva as outras linhas', () => {
   const base = sugerir({ loja, colaboradores }).escala;
-  const novo = { id: 'C9001', nome: 'Otavio', cargo: 'vendedor', admissao: '2027-01-01', desligamento: null, anotacao: '', regime: '4x3', jornada: 'meio', folgasFixas: ['dom'], origem: 'cadastro', ferias: [], ausencias: [] };
+  const novo = { id: 'C9005', nome: 'Otavio', cargo: 'vendedor', admissao: '2027-01-01', desligamento: null, anotacao: '', regime: '4x3', jornada: 'meio', folgasFixas: ['dom'], origem: 'cadastro', ferias: [], ausencias: [] };
   const cols = [...colaboradores, novo];
-  const r = sugerir({ loja, colaboradores: cols, base, colaboradorNovo: 'C9001' });
+  const r = sugerir({ loja, colaboradores: cols, base, colaboradorNovo: 'C9005' });
   for (const d of Object.keys(base.trabalham)) {
-    assert.deepEqual((r.escala.trabalham[d] ?? []).filter((x) => x !== 'C9001'), base.trabalham[d]);
+    assert.deepEqual((r.escala.trabalham[d] ?? []).filter((x) => x !== 'C9005'), base.trabalham[d]);
   }
   assert.deepEqual(r.pontos, []);
-  assert.ok(Object.entries(r.escala.trabalham).some(([, v]) => v.includes('C9001')));
+  assert.ok(Object.entries(r.escala.trabalham).some(([, v]) => v.includes('C9005')));
 });

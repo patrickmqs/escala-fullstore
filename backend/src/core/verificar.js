@@ -3,7 +3,16 @@ import { diaSemana, intervalo, semanasDoPeriodo } from './datas.js';
 import { MAX_SEGUIDOS, regimePorId, regimeProibido } from './regimes.js';
 
 export const CONTA_GERENTE = true; // P1
-export const PESO_MEIO_PERIODO = 1; // P2
+export const PESO_MEIO_PERIODO = 0.5; // P2: meio periodo vale metade da carga padrao
+
+/** Unica fonte de verdade do peso de um colaborador na cobertura (0 se o gerente nao conta). */
+export function pesoCobertura(c) {
+  if (c.cargo === 'gerente' && !CONTA_GERENTE) return 0;
+  return c.jornada === 'meio' ? PESO_MEIO_PERIODO : 1;
+}
+
+/** Numero em pt-BR (virgula decimal): 4.5 -> "4,5". */
+export const fmtNum = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 
 export function disponivel(c, data) {
   if (c.admissao && data < c.admissao) return false;
@@ -65,11 +74,10 @@ export function verificar(escala, loja, colaboradores) {
     let atual = 0;
     for (const c of colaboradores) {
       if (!sets.get(d).has(c.id) || !disponivel(c, d)) continue;
-      if (c.cargo === 'gerente' && !CONTA_GERENTE) continue;
-      atual += c.jornada === 'meio' ? PESO_MEIO_PERIODO : 1;
+      atual += pesoCobertura(c);
     }
     if (atual < minimo) {
-      pontos.push({ tipo: 'cobertura_minima', data: d, colaborador: null, faltam: minimo - atual, minimo, atual, mensagem: `Cobertura ${atual}/${minimo} em ${d}.` });
+      pontos.push({ tipo: 'cobertura_minima', data: d, colaborador: null, faltam: minimo - atual, minimo, atual, mensagem: `Cobertura ${fmtNum(atual)}/${minimo} em ${d}.` });
     }
   }
   return pontos;

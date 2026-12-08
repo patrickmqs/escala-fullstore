@@ -2,7 +2,7 @@
 // proprios pontos de atencao do motor de regras. Reaproveita verificar(), sem regra duplicada.
 import { diaSemana, intervalo, semanasDoPeriodo } from './datas.js';
 import { MAX_SEGUIDOS, regimePorId } from './regimes.js';
-import { disponivel, verificar } from './verificar.js';
+import { disponivel, fmtNum, pesoCobertura, verificar } from './verificar.js';
 
 const LIVRE = 2;
 
@@ -22,6 +22,9 @@ const metaDe = (c) => Math.min(regimePorId(c.regime)?.trabalho ?? 5, MAX_SEGUIDO
 export function travaDe(c, data, travas) {
   return travas?.[c.id]?.[data] ?? ((c.folgasFixas ?? []).includes(diaSemana(data)) ? 'folga' : null);
 }
+
+// Orcamento de tempo da busca local (ms). Evita requisicoes de minutos quando nao ha solucao perfeita.
+export const ORCAMENTO_MS = 8000;
 
 function montarContexto(loja, colaboradores, travas) {
   const dias = intervalo(loja.periodo.inicio, loja.periodo.fim);
@@ -46,10 +49,10 @@ function montarContexto(loja, colaboradores, travas) {
   // limite inferior do custo: dias em que, mesmo com todos os possiveis, falta gente
   let lb = 0;
   dias.forEach((d, i) => {
-    const possiveis = colaboradores.filter((c) => tipo.get(c.id)[i] !== 0).length;
+    const possiveis = colaboradores.filter((c) => tipo.get(c.id)[i] !== 0).reduce((s, c) => s + pesoCobertura(c), 0);
     lb += Math.max(0, loja.coberturaMinima[diaSemana(d)] - possiveis);
   });
-  return { loja, colaboradores, dias, semanas, semDe, tipo, disp, lb };
+  return { loja, colaboradores, dias, semanas, semDe, tipo, disp, lb, prazo: Date.now() + ORCAMENTO_MS };
 }
 
 const paraEscala = (ctx, est) => {
@@ -162,7 +165,7 @@ function buscar(ctx, est0, { semente = 1, maxIter = 12000, penal = 0, orig = nul
   };
 
   let ultimo = 0;
-  for (let it = 0; it < maxIter && melhor.base > ctx.lb + 1e-9 && it - ultimo < 2500; it++) {
+  for (let it = 0; it < maxIter && melhor.base > ctx.lb + 1e-9 && it - ultimo < 2500 && Date.now() < ctx.prazo; it++) {
     const flips = propor(atual.pontos);
     if (!flips.length) continue;
     for (const [id, i] of flips) est.get(id)[i] ^= 1;
@@ -181,7 +184,7 @@ function resolver(ctx, est0, opcoes, tentativas = 4) {
   for (let s = 1; s <= tentativas; s++) {
     const r = buscar(ctx, est0, { ...opcoes, semente: s * 7919 });
     if (!melhor || r.custo < melhor.custo) melhor = r;
-    if (melhor.base < ctx.lb + 1e-9) break;
+    if (melhor.base < ctx.lb + 1e-9 || Date.now() >= ctx.prazo) break;
   }
   return melhor;
 }
@@ -194,17 +197,29 @@ function avisosDe(ctx, est, pontos, travas) {
       const fora = ctx.colaboradores.filter((c) => ctx.disp.get(c.id)[i] && !est.get(c.id)[i]);
       const livres = fora.filter((c) => ctx.tipo.get(c.id)[i] === LIVRE);
       let codigo = 'cobertura_insuficiente';
-      let mensagem = `Cobertura abaixo do mínimo em ${p.data} (${p.atual}/${p.minimo}).`;
-      if (!fora.length) { codigo = 'ninguem_disponivel'; mensagem = `Ninguém disponível para cobrir ${p.data}: todos os disponíveis já trabalham (${p.atual}/${p.minimo}).`; }
-      else if (!livres.length) { codigo = 'trava_conflita_cobertura'; mensagem = `As travas e folgas fixas impedem a cobertura de ${p.data} (${p.atual}/${p.minimo}).`; }
+      let mensagem = `Cobertura abaixo do mínimo em ${p.data} (${fmtNum(p.atual)}/${p.minimo}).`;
+      if (!fora.length) { codigo = 'ninguem_disponivel'; mensagem = `Ninguém disponível para cobrir ${p.data}: todos os disponíveis já trabalham (${fmtNum(p.atual)}/${p.minimo}).`; }
+      else if (!livres.length) { codigo = 'trava_conflita_cobertura'; mensagem = `As travas e folgas fixas impedem a cobertura de ${p.data} (${fmtNum(p.atual)}/${p.minimo}).`; }
       avisos.push({ codigo, mensagem, data: p.data, colaborador: null });
     } else avisos.push({ codigo: p.tipo, mensagem: p.mensagem ?? p.tipo, data: p.data, colaborador: p.colaborador });
   }
   return avisos;
 }
 
+/** Garante que o colaborador novo nunca fique com 0 dias: se ficou, escala os primeiros dias livres da semana. */
+function garantirDias(ctx, est, c) {
+  if (!c) return;
+  const linha = est.get(c.id);
+  if (linha.some(Boolean)) return;
+  const t = ctx.tipo.get(c.id);
+  for (const idx of ctx.semanas) {
+    idx.filter((i) => t[i] !== 0).slice(0, metaDe(c)).forEach((i) => { linha[i] = 1; });
+  }
+}
+
+/** `novos`: ids extras que entram sem linha; `preservar`: nunca mexe nas demais linhas. */
 /** Gera a escala inteira ou so a linha do colaborador novo (preservando o resto). */
-export function sugerir({ loja, colaboradores, base = null, travas = {}, colaboradorNovo = null, reescreverTudo = false }) {
+export function sugerir({ loja, colaboradores, base = null, travas = {}, colaboradorNovo = null, reescreverTudo = false, novos = [], preservar = false }) {
   const ctx = montarContexto(loja, colaboradores, travas);
   const rand = prng(12345);
   let est;
@@ -216,12 +231,20 @@ export function sugerir({ loja, colaboradores, base = null, travas = {}, colabor
     est = estadoDeEscala(ctx, base);
     const alvo = colaboradores.find((c) => c.id === colaboradorNovo);
     if (alvo) est.set(alvo.id, iniciarLinha(ctx, alvo, rand));
-    r = resolver(ctx, est, { livreExtra: (id) => id === colaboradorNovo }, 4);
-    if (r.base > ctx.lb + 1e-9) {
+    // Cadastrados que ainda nao tem nenhum dia na base entram na escala junto com o novo (nunca ficam com 0 dias).
+    const semLinha = new Set(colaboradores
+      .filter((c) => (c.origem !== 'csv' || novos.includes(c.id)) && c.id !== colaboradorNovo && ctx.disp.get(c.id).some(Boolean)
+        && !ctx.dias.some((d) => (base.trabalham?.[d] ?? []).includes(c.id)))
+      .map((c) => c.id));
+    for (const c of colaboradores) if (semLinha.has(c.id)) est.set(c.id, iniciarLinha(ctx, c, rand));
+    const editavel = (id) => id === colaboradorNovo || semLinha.has(id);
+    r = resolver(ctx, est, { livreExtra: editavel }, 4);
+    if (!preservar && r.base > ctx.lb + 1e-9) {
       const orig = r.est;
       for (const c of colaboradores) { const l = orig.get(c.id); ctx.dias.forEach((d, i) => { if (!ctx.disp.get(c.id)[i]) l[i] = 0; }); }
       r = resolver(ctx, orig, { penal: 0.01, orig }, 6);
     }
+    garantirDias(ctx, r.est, alvo);
   }
   const escala = paraEscala(ctx, r.est);
   const pontos = verificar(escala, loja, colaboradores);

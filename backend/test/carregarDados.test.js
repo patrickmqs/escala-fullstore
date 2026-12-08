@@ -10,9 +10,11 @@ test('datas: DD/MM/AAAA, dia da semana e semanas', () => {
   assert.equal(semanasDoPeriodo('2027-03-01', '2027-03-28').length, 4);
 });
 
-test('carregarDados: 11 pessoas, dedup, datas, cargo, ferias', () => {
+test('carregarDados: 11 do CSV + Otavio oficial, dedup, datas, cargo, ferias', () => {
   const { loja, colaboradores: cs } = carregarDados('L004');
-  assert.equal(cs.length, 11);
+  assert.equal(cs.length, 12);
+  assert.equal(cs.find((c) => c.id === 'C9001').origem, 'oficial');
+  assert.equal(carregarDados('L004', { oficiais: [] }).colaboradores.length, 11);
   assert.equal(cs[0].id, 'C0030');
   assert.equal(cs.filter((c) => c.id === 'C0033').length, 1);
   const por = Object.fromEntries(cs.map((c) => [c.id, c]));

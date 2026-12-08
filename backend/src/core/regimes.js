@@ -2,6 +2,9 @@
 export const CATALOGO = [
   { id: '5x2', rotulo: '5x2', trabalho: 5, folga: 2 },
   { id: '4x3', rotulo: '4x3', trabalho: 4, folga: 3 },
+  { id: '3x4', rotulo: '3x4', trabalho: 3, folga: 4 },
+  { id: '2x5', rotulo: '2x5', trabalho: 2, folga: 5 },
+  { id: '1x6', rotulo: '1x6', trabalho: 1, folga: 6 },
   { id: '6x1', rotulo: '6x1', trabalho: 6, folga: 1, proibido: true },
 ];
 export const REGIME_PADRAO = '5x2';
