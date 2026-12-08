@@ -5,6 +5,10 @@
 > Por pedido expresso do participante, o assistente transcreveu aqui, **sem alterar o texto** (erros de digitação preservados),
 > todas as mensagens enviadas desde a primeira. Os arquivos gerados pelo hook, quando existirem, ficam em `prompts/claude-code/`
 > e `prompts/conversas/`, e não foram tocados.
+>
+> **Atualização:** como o hook não rodou, os arquivos de `prompts/claude-code/` (um por dia) e `prompts/conversas/` foram reconstruídos
+> pelo assistente a partir do transcrito da própria sessão (`.jsonl`), sem alterar o texto dos prompts. Os horários estão no fuso -03:00.
+> Este arquivo continua como transcrição manual e traz os mesmos prompts.
 
 ## Prompt 1
 

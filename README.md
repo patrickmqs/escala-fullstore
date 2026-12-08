@@ -84,6 +84,8 @@ npm run dev
 | --- | --- |
 | Verificar uma escala (sem `npm install`) | `verificar.cmd saida\escala.json` imprime só o JSON dos pontos de atenção; `[]` significa que nenhuma regra quebra. Erros vão para `stderr` |
 | Incluir cadastrados, edições e ausências | `verificar.cmd saida\escala.json --completo` (soma `backend/data/cadastros.json`) |
+
+Observação: com `--completo`, aparecem 4 pontos `folga_fixa` do Kaique. Eles são esperados: vêm de uma folga fixa cadastrada em `backend/data/cadastros.json` que colide com a escala oficial, e não afetam `saida\escala.json`, que retorna `[]`.
 | Testes do backend | `cd backend` e `npm test` |
 
 O modo padrão lê `dados/` mais `backend/config/colaboradores-oficiais.json`. O `verificar.cmd` e o núcleo usam só módulos nativos do Node.
