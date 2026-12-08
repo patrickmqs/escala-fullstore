@@ -1,21 +1,46 @@
-.wrap { overflow-x: auto; border: 1px solid #c9ced6; border-radius: 6px; background: #fff; max-width: 100%; }
-.wrap:focus-visible { outline: 3px solid #1d4ed8; }
+.wrap { overflow: auto; max-height: 72vh; border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: #fff; max-width: 100%; box-shadow: var(--shadow-elegant); }
+.wrap:focus-visible { outline: 3px solid hsl(var(--ring)); }
 .tab { border-collapse: separate; border-spacing: 0; font-size: 12px; }
-.tab th, .tab td { border-bottom: 1px solid #e5e7eb; border-right: 1px solid #eef0f3; padding: 0; text-align: center; min-width: 62px; }
-.tab thead th { background: #f3f4f6; padding: 4px; position: sticky; top: 0; }
-.tab thead th.dom { background: #e0e7ff; }
-.tab thead th.diaAbaixo { background: #fecaca; outline: 2px solid #b91c1c; }
-.nome { position: sticky; left: 0; z-index: 2; background: #f9fafb; min-width: 150px !important; text-align: left !important; padding: 4px 8px !important; white-space: nowrap; }
-.nome small { color: #6b7280; font-weight: normal; }
-.novo .nome { background: #fef9c3; }
-.cel button { width: 100%; height: 34px; border: 0; background: transparent; cursor: pointer; font: inherit; display: flex; align-items: center; justify-content: center; gap: 2px; }
-.cel button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; }
-.trab { background: #dcfce7; }
-.folga { background: #f9fafb; color: #6b7280; }
-.indisp { background: repeating-linear-gradient(45deg, #e5e7eb, #e5e7eb 4px, #f3f4f6 4px, #f3f4f6 8px); color: #374151; font-weight: 600; }
-.indisp button { cursor: not-allowed; color: #374151; }
-.alerta button { box-shadow: inset 0 0 0 2px #dc2626; }
-.dest { border-left: 2px solid #b91c1c; border-right: 2px solid #b91c1c; }
-.ic { font-size: 10px; }
-.cob { font-weight: 700; padding: 4px !important; background: #f3f4f6; }
-.cobBaixo { background: #fee2e2; color: #991b1b; }
+.tab th, .tab td { border-bottom: 1px solid hsl(var(--border)); border-right: 1px solid hsl(240 6% 94%); padding: 0; text-align: center; min-width: 64px; }
+.tab thead th { background: hsl(var(--lilac-2)); color: hsl(var(--brand-purple-secondary)); padding: 6px 4px; position: sticky; top: 0; z-index: 3; font-weight: 600; }
+.tab thead th.dom { background: hsl(var(--lilac-1)); color: hsl(var(--primary)); }
+.tab thead th.diaAbaixo { background: hsl(var(--destructive-soft)); color: hsl(var(--destructive-strong)); box-shadow: inset 0 -3px 0 hsl(var(--destructive)); }
+.nome { position: sticky; left: 0; z-index: 2; background: #fff; min-width: 170px !important; text-align: left !important; padding: 6px 12px !important; white-space: nowrap; color: hsl(var(--brand-purple-dark)); font-weight: 600; box-shadow: 2px 0 0 hsl(var(--border)); }
+.tab thead th.nome { z-index: 4; background: hsl(var(--lilac-2)); }
+.nome small { color: hsl(var(--muted-foreground)); font-weight: 400; }
+.novo .nome { background: hsl(var(--lilac-1)); box-shadow: inset 4px 0 0 hsl(var(--brand-green)), 2px 0 0 hsl(var(--border)); }
+.cel button { width: 100%; height: 38px; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; color: inherit; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.cel button:hover:not(:disabled) { filter: brightness(.95); }
+.cel button:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: -3px; }
+.trab { background: hsl(var(--lilac-1)); color: hsl(var(--brand-purple-secondary)); }
+.folga { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); font-weight: 400; }
+.indisp { background: repeating-linear-gradient(45deg, hsl(240 5% 88%), hsl(240 5% 88%) 4px, hsl(240 5% 95%) 4px, hsl(240 5% 95%) 8px); color: hsl(var(--foreground)); }
+.indisp button { cursor: not-allowed; color: hsl(var(--foreground)); }
+.travada button { box-shadow: inset 0 0 0 2px hsl(var(--primary)); }
+.fixa { color: hsl(var(--brand-purple-secondary)); }
+.alerta button { box-shadow: inset 0 0 0 2px hsl(var(--destructive)); }
+.alerta.travada button { box-shadow: inset 0 0 0 2px hsl(var(--destructive)), inset 0 0 0 4px hsl(var(--primary)); }
+.dest { border-left: 2px solid hsl(var(--destructive)); border-right: 2px solid hsl(var(--destructive)); }
+.semana { background-image: linear-gradient(hsl(var(--destructive) / .07), hsl(var(--destructive) / .07)); box-shadow: inset 0 3px 0 hsl(var(--destructive) / .35), inset 0 -3px 0 hsl(var(--destructive) / .35); }
+.sug button { outline: 3px dashed hsl(var(--brand-green-hover)); outline-offset: -4px; background: hsl(var(--ok-soft)); animation: sugPisca 1.2s ease-in-out 3; }
+@keyframes sugPisca { 0%, 100% { filter: none; } 50% { filter: brightness(.9) saturate(1.5); } }
+.leitura button { cursor: default; }
+.leitura button:hover:not(:disabled) { filter: none; }
+.ic { font-size: 11px; line-height: 1; display: inline-flex; }
+.ic svg { width: 12px; height: 12px; display: block; }
+.cob { font-weight: 700; padding: 6px 4px !important; background: hsl(var(--lilac-2)); color: hsl(var(--brand-purple-secondary)); position: sticky; bottom: 0; z-index: 2; border-top: 2px solid hsl(var(--border)); }
+.cobBaixo { background: hsl(var(--destructive-soft)); color: hsl(var(--destructive-strong)); box-shadow: inset 0 -3px 0 hsl(var(--destructive)); }
+tfoot .nome { position: sticky; bottom: 0; z-index: 3; background: hsl(var(--lilac-2)); border-top: 2px solid hsl(var(--border)); }
+
+.conteudo { display: inline-flex; align-items: center; gap: 3px; }
+.pulso { animation: pulsoCel .35s ease; }
+@keyframes pulsoCel { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.ic.novoTrava { animation: cadeadoIn .45s ease; }
+@keyframes cadeadoIn { 0% { transform: rotate(-25deg) scale(.5); } 60% { transform: rotate(10deg) scale(1.3); } 100% { transform: none; } }
+.cobBaixo { animation: piscaCob 1s ease 1; }
+@keyframes piscaCob { 0%, 100% { background-color: hsl(var(--destructive-soft)); } 25%, 65% { background-color: hsl(var(--destructive) / .6); } }
+.novo .nome { animation: haloLinha 1.6s ease-in-out 3; }
+@keyframes haloLinha { 0%, 100% { filter: none; } 50% { filter: brightness(.93) saturate(1.4); } }
+.novo .cel { animation: realce 1.6s ease-in-out 3; }
+@keyframes realce { 0%, 100% { box-shadow: none; } 50% { box-shadow: inset 0 -3px 0 hsl(var(--brand-green)); } }
+@media (prefers-reduced-motion: reduce) { .sug button, .pulso, .ic.novoTrava, .cobBaixo, .novo .nome, .novo .cel { animation: none; } }
