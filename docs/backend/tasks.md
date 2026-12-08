@@ -97,7 +97,7 @@ Tarefas concluídas depois do plano original. Cada uma tem teste em `backend/tes
 - [x] **B-35** P1: `CONTA_GERENTE = true`; `GET /api/loja` com `contaGerente` e `pesoMeioPeriodo`.
 - [x] **B-36** P2: `PESO_MEIO_PERIODO = 0.5` em `core/verificar.js` (`pesoCobertura`); mensagens com vírgula (4,5).
 - [x] **B-37** P3: `backend/config/colaboradores-oficiais.json` com o Otávio (`C9001`, `origem: "oficial"`), lido por `carregarDados` no modo padrão.
-- [x] **B-38** Regenerar `saida/escala.json` com o Otávio (`npm run gerar`) e conferir `verificar.cmd saidaescala.json` = `[]`. Feito em 07/12/2026.
+- [x] **B-38** Regenerar `saida/escala.json` com o Otávio (`npm run gerar`) e conferir `verificar.cmd saida\escala.json` = `[]`. Feito em 07/12/2026.
 - [x] **B-39** Testes novos para o peso 0,5 (critério A15) e para o Otávio oficial na escala gerada, em `backend/test/peso.test.js`.
 - [x] **B-40** "Garantir linhas": ao subir a API e no `GET /api/escala`, quem está ativo no período e não tem nenhum dia na escala de trabalho recebe uma linha sugerida (só a dele; as demais ficam idênticas), gravada apenas em `escala-trabalho.json`.
 - [x] **B-41** `cli/gerarMocks.js` regenera `docs/spec/mocks/*.json` a partir da API real (arquivos temporários; não suja o cadastro).

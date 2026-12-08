@@ -113,7 +113,7 @@ Decisões do humano, em ordem. Quando uma decisão muda uma premissa anterior, a
 
 Estado em 07/12/2026. `[x]` = verificado no código ou em teste; `[ ]` = a confirmar pelo humano (rodar e conferir).
 
-- [x] `verificar.cmd saidaescala.json` imprime `[]` para a escala oficial da L004 (inclui o Otávio). Conferido em 07/12/2026 depois de `npm run gerar`; também imprime `[]` com `--completo` em estado limpo de cadastros.
+- [x] `verificar.cmd saida\escala.json` imprime `[]` para a escala oficial da L004 (inclui o Otávio). Conferido em 07/12/2026 depois de `npm run gerar`; também imprime `[]` com `--completo` em estado limpo de cadastros.
 - [x] `saida/escala.json` no formato do `CONTRATO.md`, gerado pelo sistema (`npm run gerar`). Regenerada em 07/12/2026 com o Otávio (4 dias por semana, 16 no mês).
 - [x] Cadastrar um colaborador com folga fixa na segunda gera sugestão que respeita a folga (teste A12).
 - [x] O Otávio (4x3, meio período) existe como colaborador oficial (`C9001`) e o sistema recusa 6x1 (teste A11).
