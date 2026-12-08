@@ -1,0 +1,38 @@
+{
+  "colaboradores": [],
+  "sobreposicoes": {
+    "C0037": {
+      "nome": "Tatiane Lopes",
+      "cargo": "vendedor",
+      "admissao": "2023-01-09",
+      "regime": "5x2",
+      "jornada": "integral",
+      "folgasFixas": [
+        "ter"
+      ],
+      "anotacao": "Faz faculdade à noite às terças e quintas.",
+      "desligamento": null
+    },
+    "C0033": {
+      "nome": "Kaique Ramos",
+      "cargo": "vendedor",
+      "admissao": "2024-06-03",
+      "regime": "5x2",
+      "jornada": "integral",
+      "folgasFixas": [
+        "seg"
+      ],
+      "anotacao": "",
+      "desligamento": null
+    }
+  },
+  "ausencias": [
+    {
+      "id": "AU002",
+      "colaborador": "C0033",
+      "inicio": "2026-12-10",
+      "fim": "2026-12-11",
+      "motivo": "atestado"
+    }
+  ]
+}
